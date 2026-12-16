@@ -1,0 +1,10 @@
+{
+  "comment": "Page layout of the LRS. Fixed blocks are laid out by hand, in this order; parity 0 means the block must start on a left (even) page.",
+  "first_page": 1,
+  "fixed_markers": ["F:TC", "S:E2N3R2", "S:ORGP", "S:ORAL2", "S:ORTD", "S:ORBD"],
+  "fixed_runs": [
+    {"name": "lrs01_prolegomena", "pages": 6},
+    {"name": "lrs20_psalterium_ordinarium", "pages": 18, "parity": 0},
+    {"name": "indices", "pages": 11}
+  ]
+}

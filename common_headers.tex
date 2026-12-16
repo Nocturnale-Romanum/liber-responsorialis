@@ -49,6 +49,16 @@
 \usepackage{longtable}
 \usepackage{luacode}
 
+%%%%%%%%%%%%%%% PAGE LAYOUT %%%%%%%%%%%%%%%
+
+%% Markers, planned page breaks, capped aeration of incomplete pages
+%% and automatic page styles: see layout/lrlayout.lua and layout/README.md.
+%% \lrmark{kind}{id} puts a marker in the vertical list, preceded by a \newpage
+%% if layout/<jobname>.breaks asks for one.
+\directlua{dofile('layout/lrlayout.lua')}
+\newcommand{\lrmark}[2]{\par\directlua{lrlayout.mark("#1", "\luaescapestring{#2}")}}
+\newcommand{\lrcurrentfeast}{}
+
 %%%%%%%%%%%%%%% HYPHENATION AND TYPOGRAPHICAL CONVENTIONS %%%%%%%%%%%%%%
 
 %\setdefaultlanguage[variant=ecclesiastic, hyphenation=liturgical, usej=true, babelshorthands=false]{latin}
@@ -203,6 +213,7 @@ end
   %% this prevents page breaks between the phantom section and its label, and the actual score.
   %\needspace{2\baselineskip} 
   %% but for Liber Responsorialis specifically, we do explicit typesetting of every page, so it is actually harmful, preventing voluntary orphans
+  \lrmark{S}{#2}
   \protected@edef\@currentlabelname{\directlua{delete_newline(\luastring{#5})}}
   \phantomsection
   \label{#2}
@@ -230,6 +241,7 @@ end
   %% to the management of gabc files by the website: do not change 
   %% without also changing the website static files structure
   \gregorioscore{\subfix{nocturnale-romanum/gabc/#2}}
+  \lrmark{E}{#2}
   %% if optional arg #1 has been passed as 'n', unset no initial
   \ifx n#1\gresetinitiallines{1}\fi
   \vspace{1mm}
@@ -482,8 +494,11 @@ end
   %% cont'd #4: 1945 feast-wide rubrics
   %% cont'd #5: 1960 feast-wide rubrics
 
+  \lrmark{F}{#1:#5}
+  \gdef\lrcurrentfeast{#1}
   %% needspace: should be barely more than the vertical space for the titles, rubrics excluded.
   %% this is to ensure that the page does not get cut after the title or the phantomsection.
+  %% layout/plan.py simulates it (it follows the marker as a \penalty-100).
   \needspace{8\baselineskip}
   %% phantomsection is to allow the label to attach to the title and not the previous counter object.
   \phantomsection
@@ -545,16 +560,27 @@ end
 }
 
 \newcommand{\nocturn}[1]{
+  \lrmark{N}{\lrcurrentfeast:#1}
   \intermediatetitle{In \Rnum{#1} Nocturno}
 }
 
 %% command to wrap printindex and set the headers for indices
 \newcommand{\cprintindex}[2]{
+	\ifdefined\lrmeasure\else
 	\setheaders{Indices}{#2}
 	\pagestyle{fancy}
 	\thispagestyle{empty}
 	\printindex[#1]
+	\fi
 }
+
+%% Measure mode (see layout/README.md): every chapter flows on one giant page.
+\ifdefined\lrmeasure
+  \makeatletter
+  \AtBeginDocument{\global\textheight=16000pt \global\vsize=\textheight
+    \global\@colht=\textheight \global\@colroom=\textheight \raggedbottom}
+  \makeatother
+\fi
 
 %%%%%%%%%%%%%%% SUBFILES %%%%%%%%%%%%%%%
 

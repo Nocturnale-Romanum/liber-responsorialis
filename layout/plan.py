@@ -1,0 +1,449 @@
+#!/usr/bin/env python3
+"""Plan the page breaks of a Liber Responsorialis volume.
+
+Reads the vertical list dumped by a measure-mode compilation (see README.md),
+simulates TeX's page builder, and chooses before which titles and pieces a
+\\newpage is inserted, so as to minimise a cost made of page turns inside
+pieces, pages, and blank space left at the bottom of pages once the capped
+aeration is spent. Writes layout/<jobname>.breaks.
+"""
+import argparse
+import os
+import sys
+from heapq import heappop, heappush
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lrdump  # noqa: E402
+
+# --- costs -----------------------------------------------------------------
+COSTS = {
+    'turn_before_repetenda': 2,   # the repetenda sign is on the next page: one turn only
+    'turn_before_versicle': 15,   # the turn falls right before a versicle
+    'turn_other': 40,             # any other turn inside a piece
+    'isolated_bottom_turn': 2,    # first line of a piece alone at the bottom of a turned page
+    'isolated_top_turn': 30,      # last line of a piece alone at the top of a page after a turn
+    'isolated_top_facing': 1,     # same, on a facing page
+    'white_per_pt': 0.01,         # blank space left at the bottom once the aeration is spent
+    'page': 8,                    # every page (Lagrange multiplier on the page count)
+}
+
+AWFUL, INF_BAD, DEPLORABLE, EJECT = 0x3FFFFFFF, 10000, 100000, -10000
+
+
+def badness(t, s):
+    """TeX's badness function (tex.web §108)."""
+    if t == 0:
+        return 0
+    if s <= 0:
+        return INF_BAD
+    if t <= 7230584:
+        r = (t * 297) // s
+    elif s >= 1663497:
+        r = t // (s // 297)
+    else:
+        r = t
+    if r > 1290:
+        return INF_BAD
+    return (r * r * r + 0x20000) // 0x40000
+
+
+class Geometry:
+    def __init__(self, vsize, maxdepth, topskip, cap):
+        self.vsize, self.maxdepth, self.topskip, self.cap = vsize, maxdepth, topskip, cap
+
+
+def build_page(nodes, start, geo, forced=None):
+    """Run TeX's page builder from nodes[start].
+
+    `forced` is the index of a marker before which a \\newpage is inserted.
+    Returns (end, next_start, natural, gaps, fired): the page holds
+    nodes[start:end], the next page starts at next_start, `natural` is the
+    packed height of the page, `gaps` the number of intervals between its
+    boxes, and `fired` the index at which TeX decided to break (the page
+    overflowed there): a \\newpage before any marker up to `fired` wins over
+    the natural break."""
+    total = depth = 0
+    stretch = shrink = 0
+    fil = False
+    empty = True
+    best, least = None, AWFUL + 1
+    prev_breakable = False  # previous node may precede a break (box or whatsit)
+    i = start
+    n = len(nodes)
+
+    def try_break(idx, pi):
+        nonlocal best, least
+        if empty:
+            return False
+        goal = geo.vsize
+        if total < goal:
+            b = 0 if fil else badness(goal - total, stretch)
+        elif total - goal > shrink:
+            b = AWFUL
+        else:
+            b = badness(total - goal, shrink)
+        if b < AWFUL:
+            if pi <= EJECT:
+                c = pi
+            elif b < INF_BAD:
+                c = b + pi
+            else:
+                c = DEPLORABLE
+        else:
+            c = b
+        if c <= least:
+            best, least = (idx, total + depth), c
+        return c == AWFUL or pi <= EJECT
+
+    fired = n
+    while i < n:
+        if forced is not None and i == forced and not empty:
+            # \newpage: \vfil\penalty-10000 just before the marker; the
+            # \vfil is itself a breakpoint and brings the last depth in
+            if prev_breakable and try_break(i, 0):
+                break
+            total += depth
+            depth = 0
+            fil = True
+            prev_breakable = False
+            if try_break(i, EJECT):
+                break
+        node = nodes[i]
+        k = node[0]
+        if k == 'B':
+            h, d = node[1], node[2]
+            if empty:
+                empty = False
+                total = max(geo.topskip - h, 0)
+            total += depth + h
+            depth = d
+            if depth > geo.maxdepth:
+                total += depth - geo.maxdepth
+                depth = geo.maxdepth
+            prev_breakable = True
+        elif k == 'M' or k == 'W':
+            prev_breakable = True
+        elif k == 'G':
+            if empty:
+                i += 1
+                continue
+            if prev_breakable and try_break(i, 0):
+                break
+            w, st, sto, sh, sho = node[1:6]
+            total += depth + w
+            depth = 0
+            if sto > 0 and st > 0:
+                fil = True
+            else:
+                stretch += st
+            shrink += sh
+            prev_breakable = False
+        elif k == 'K':
+            if empty:
+                i += 1
+                continue
+            if i + 1 < n and nodes[i + 1][0] == 'G' and try_break(i, 0):
+                break
+            total += depth + node[1]
+            depth = 0
+            prev_breakable = False
+        elif k == 'P':
+            if empty:
+                i += 1
+                continue
+            if node[1] < 10000 and try_break(i, node[1]):
+                break
+            prev_breakable = False
+        i += 1
+    else:
+        # end of the segment: the page is shipped as it is
+        best = (n, total + depth)
+    if i < n:
+        fired = i
+    end, natural = best
+    gaps = count_gaps(nodes, start, end)
+    if forced is not None and end == forced:
+        nxt = forced
+    else:
+        nxt = end
+    return end, nxt, natural, gaps, fired
+
+
+def count_gaps(nodes, start, end):
+    seen, glue, gaps = False, False, 0
+    for node in nodes[start:end]:
+        if node[0] == 'B':
+            if seen and glue:
+                gaps += 1
+            seen, glue = True, False
+        elif node[0] == 'G' and node[3] == 0:
+            glue = True
+    return gaps
+
+
+class Segment:
+    """A run of material between two source-level forced breaks."""
+
+    def __init__(self, nodes):
+        self.nodes = nodes
+        self.markers = [i for i, x in enumerate(nodes) if x[0] == 'M']
+        # piece membership of each line box, and line features
+        self.piece_of = {}     # box index -> (piece key, line number)
+        self.pieces = {}       # piece key -> list of box indices
+        cur = None
+        for i, x in enumerate(nodes):
+            if x[0] == 'M':
+                kind = x[1].split(':', 1)[0]
+                if kind == 'S':
+                    cur = x[1][2:]
+                    self.pieces[cur] = []
+                elif kind == 'E':
+                    cur = None
+            elif x[0] == 'B' and cur is not None:
+                self.piece_of[i] = (cur, len(self.pieces[cur]))
+                self.pieces[cur].append(i)
+        self.breakable = [i for i in self.markers if nodes[i][1][0] in 'SFN']
+
+
+def turn_cost(seg, end, nxt, turned):
+    """Cost of a page break between nodes[:end] and nodes[nxt:]."""
+    nodes = seg.nodes
+    last = next((i for i in range(end - 1, -1, -1) if nodes[i][0] == 'B'), None)
+    first = next((i for i in range(nxt, len(nodes)) if nodes[i][0] == 'B'), None)
+    if last is None or first is None:
+        return 0, None
+    a, b = seg.piece_of.get(last), seg.piece_of.get(first)
+    if not a or not b or a[0] != b[0]:
+        return 0, None
+    piece, la = a
+    lines = seg.pieces[piece]
+    lb = b[1]
+    cost, kind = 0, None
+    if turned:
+        dline = next((k for k, idx in enumerate(lines) if 'D' in nodes[idx][3]), None)
+        if dline is not None and lb <= dline:
+            kind = 'turn_before_repetenda'
+        elif 'V' in nodes[lines[lb]][3]:
+            kind = 'turn_before_versicle'
+        else:
+            kind = 'turn_other'
+        cost += COSTS[kind]
+        if la == 0:
+            cost += COSTS['isolated_bottom_turn']
+        if lb == len(lines) - 1:
+            cost += COSTS['isolated_top_turn']
+    elif lb == len(lines) - 1:
+        cost += COSTS['isolated_top_facing']
+    return cost, (piece, kind)
+
+
+def orphan_title(seg, start, end):
+    """True if the page ends after a title that is not followed, on the same
+    page, by the first line of a piece (or by the end of its feast)."""
+    nodes = seg.nodes
+    last_title = None
+    for i in range(start, end):
+        x = nodes[i]
+        if x[0] == 'M' and x[1][0] in 'FN':
+            last_title = i
+        elif x[0] == 'B' and last_title is not None and i in seg.piece_of:
+            last_title = None
+    if last_title is None:
+        return False
+    # the marker alone at the bottom: the title itself opens the next page
+    if not any(nodes[i][0] == 'B' and nodes[i][1] > 0 for i in range(last_title, end)):
+        return False
+    # a feast without any piece before the next title is complete if its
+    # material ends on this page
+    for j in range(end, len(nodes)):
+        x = nodes[j]
+        if x[0] == 'M' and x[1][0] in 'FN':
+            return False
+        if x[0] == 'M' and x[1][0] == 'S':
+            return True
+        if x[0] == 'B':
+            return True
+    return False
+
+
+def page_cost(geo, natural, gaps):
+    excess = geo.vsize - natural
+    if excess <= 0 or gaps == 0:
+        return max(excess, 0) * COSTS['white_per_pt'] / 65536
+    per = min(excess / gaps, geo.cap)
+    white = excess - per * gaps
+    return white / 65536 * COSTS['white_per_pt']
+
+
+def plan_segment(seg, geo, first_page, end_parity=None):
+    """Dynamic programming over page starts. Returns, for each parity of the
+    last page, (cost, pages, breaks, turns)."""
+    nodes = seg.nodes
+    # state: (start index, page number parity) -> (cost, pages, back pointer, forced break)
+    best = {(0, first_page % 2): (0.0, 0, None, None)}
+    results = {}
+    cache = {}
+    # transitions always move forward: processing states by increasing start
+    # index settles each of them before it is expanded
+    heap = [(0, first_page % 2)]
+    done = set()
+    while heap:
+        s, par = heappop(heap)
+        if (s, par) in done:
+            continue
+        done.add((s, par))
+        cost, pages, _, _ = best[(s, par)]
+        if s >= len(nodes) or all(x[0] != 'B' for x in nodes[s:]):
+            prev = results.get(par)
+            if prev is None or cost < prev[0]:
+                results[par] = (cost, pages, (s, par))
+            continue
+        key = (s, None)
+        if key not in cache:
+            cache[key] = build_page(nodes, s, geo)
+        nat_end, nat_next, natural, gaps, fired = cache[key]
+        options = [(nat_end, nat_next, natural, gaps, None)]
+        for m in seg.breakable:
+            if s < m <= fired:
+                if not any(nodes[j][0] == 'B' for j in range(s, m)):
+                    continue
+                k2 = (s, m)
+                if k2 not in cache:
+                    cache[k2] = build_page(nodes, s, geo, forced=m)
+                e, nx, nt, gp, _ = cache[k2]
+                if e == m:
+                    options.append((e, nx, nt, gp, m))
+        for e, nx, nt, gp, forced in options:
+            if nx <= s:
+                continue
+            if orphan_title(seg, s, e):
+                continue
+            c = COSTS['page'] + page_cost(geo, nt, gp)
+            tc, _ = turn_cost(seg, e, nx, turned=(par == 1))
+            c += tc
+            state = (nx, 1 - par)
+            val = (cost + c, pages + 1, (s, par), forced)
+            if state not in best or val[0] < best[state][0]:
+                best[state] = val
+                heappush(heap, state)
+    return best, results
+
+
+def backtrack(best, final_state):
+    breaks, pages = [], []
+    st = final_state
+    while best[st][2] is not None:
+        _, _, prev, forced = best[st]
+        if forced is not None:
+            breaks.append(forced)
+        pages.append(prev[0])
+        st = prev
+    return list(reversed(breaks)), list(reversed(pages))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('dump', help='<job>.lrdump of a measure-mode compilation')
+    ap.add_argument('--job', required=True, help='jobname of the real volume (names the .breaks file)')
+    ap.add_argument('--config', default=None, help='layout/<volume>.cfg: fixed blocks and constraints')
+    ap.add_argument('--page-cost', type=float, default=COSTS['page'])
+    ap.add_argument('--dry-run', action='store_true')
+    args = ap.parse_args()
+    COSTS['page'] = args.page_cost
+
+    cfg = lrdump.read_config(args.config) if args.config else {}
+    geo = Geometry(cfg.get('vsize', 33191302), cfg.get('maxdepth', 360448),
+                   cfg.get('topskip', 720896), cfg.get('cap', 1491743))
+    segs = [Segment(n) for n in lrdump.read_segments(args.dump)]
+    # consecutive fixed segments (no title or piece of their own, or listed in
+    # the configuration) form fixed blocks whose page count is given by the
+    # configuration, in order
+    fixed_markers = tuple(cfg.get('fixed_markers', []))
+    def is_fixed(seg):
+        keys = [seg.nodes[i][1] for i in seg.markers]
+        return not any(k[0] in 'SFN' for k in keys) or any(k.startswith(fixed_markers) for k in keys)
+    units = []
+    for seg in segs:
+        if is_fixed(seg):
+            if units and units[-1][0] == 'fixed':
+                units[-1][1].append(seg)
+            else:
+                units.append(('fixed', [seg]))
+        else:
+            units.append(('plan', seg))
+    runs = list(cfg.get('fixed_runs', []))
+    nfixed = sum(1 for u in units if u[0] == 'fixed')
+    if len(runs) != nfixed:
+        sys.exit(f'{nfixed} fixed blocks found, {len(runs)} described in the configuration')
+    run_of = {}
+    k = 0
+    for i, u in enumerate(units):
+        if u[0] == 'fixed':
+            run_of[i] = runs[k]
+            k += 1
+
+    page = cfg.get('first_page', 1)
+    all_breaks = []
+    stats = {'turn_before_repetenda': 0, 'turn_before_versicle': 0, 'turn_other': 0}
+    for i, u in enumerate(units):
+        if u[0] == 'fixed':
+            run = run_of[i]
+            if run.get('parity') is not None and page % 2 != run['parity']:
+                print(f'warning: fixed block {run.get("name", i)} starts on page {page}', file=sys.stderr)
+            print(f'{run.get("name", "fixed"):24} pages {page}-{page + run["pages"] - 1}  (fixed)')
+            page += run['pages']
+            continue
+        seg = u[1]
+        best, results = plan_segment(seg, geo, page)
+        need = None
+        if i + 1 < len(units) and units[i + 1][0] == 'fixed':
+            need = run_of[i + 1].get('parity')
+        cands = list(results.items())
+        if need is not None:
+            ok = [(p, r) for p, r in cands if (page + r[1]) % 2 == need]
+            if ok:
+                cands = ok
+            else:
+                print(f'warning: cannot reach parity {need} after {seg_name(seg)}', file=sys.stderr)
+        par, (cost, pages, final) = min(cands, key=lambda kv: kv[1][0])
+        breaks, starts = backtrack(best, final)
+        p = page
+        for s in starts:
+            e, nx = page_end(seg, geo, s, breaks)
+            _, info = turn_cost(seg, e, nx, turned=(p % 2 == 1))
+            if info and info[1]:
+                stats[info[1]] += 1
+            p += 1
+        all_breaks += [seg.nodes[m][1] for m in breaks]
+        print(f'{seg_name(seg):24} pages {page}-{page + pages - 1}  breaks {len(breaks)}  cost {cost:.0f}')
+        page += pages
+    print(f'total {page - 1} pages; turns: {stats}')
+    if not args.dry_run:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), args.job + '.breaks')
+        with open(path, 'w') as f:
+            f.write('# written by layout/plan.py: a \\newpage is inserted before each marker below\n')
+            for b in all_breaks:
+                f.write(b + '\n')
+        print('wrote', path)
+
+
+def page_end(seg, geo, s, breaks):
+    nat_end, nat_next, _, _, fired = build_page(seg.nodes, s, geo)
+    for m in breaks:
+        if s < m <= fired:
+            e, nx, _, _, _ = build_page(seg.nodes, s, geo, forced=m)
+            if e == m:
+                return e, nx
+    return nat_end, nat_next
+
+
+def seg_name(seg):
+    for i in seg.markers:
+        v = seg.nodes[i][1]
+        if v.startswith('F:'):
+            return v
+    return '(no title)'
+
+
+if __name__ == '__main__':
+    main()

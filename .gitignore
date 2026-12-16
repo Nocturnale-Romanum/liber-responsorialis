@@ -13,3 +13,6 @@ __pycache__/
 *.synctex(busy)
 *.gz(busy)
 nocturnale-romanum/
+*.lrdump
+*.lrtop
+*-measure.pdf

@@ -1,0 +1,228 @@
+-- Page layout support for the Liber Responsorialis.
+--
+-- 1. Markers: \gscore, \feast and \nocturn call lrlayout.mark(), which puts a
+--    user_defined whatsit in the vertical list, so that every page knows which
+--    pieces and titles it holds.
+-- 2. Breaks: layout/<jobname>.breaks (written by layout/plan.py) lists the
+--    markers before which a \newpage is inserted.
+-- 3. Aeration: when a page is not full, its free space is distributed between
+--    its lines, up to lrlayout.cap per interval; the rest goes to the bottom.
+-- 4. Page style: a level 1 or 2 feast whose title opens a page gets an empty
+--    page style (no running head). Takes effect on the next compilation.
+-- 5. Dump: every page's vertical list is written to <jobname>.lrdump, which
+--    layout/plan.py (in measure mode) and layout/report.py read.
+--
+-- Measure mode (\def\lrmeasure{} before loading): no breaks, no aeration,
+-- and a giant \textheight so that each chapter flows on a single page.
+
+lrlayout = lrlayout or {}
+local L = lrlayout
+L.cap = tex.sp('8mm')
+L.measure = token.is_defined('lrmeasure')
+L.userid = 0x4c52 -- 'LR'
+
+local GLUE, KERN, PENALTY = node.id('glue'), node.id('kern'), node.id('penalty')
+local HLIST, VLIST, RULE, GLYPH = node.id('hlist'), node.id('vlist'), node.id('rule'), node.id('glyph')
+local WHATSIT, USER = node.id('whatsit'), node.subtype('user_defined')
+local MARK, INS = node.id('mark'), node.id('ins')
+
+local function readlines(path)
+  local t = {}
+  local f = io.open(path, 'r')
+  if f then
+    for l in f:lines() do
+      l = l:gsub('%s*#.*$', ''):gsub('^%s+', ''):gsub('%s+$', '')
+      if l ~= '' then t[l] = true end
+    end
+    f:close()
+  end
+  return t
+end
+
+L.breaks = L.measure and {} or readlines('layout/' .. tex.jobname .. '.breaks')
+L.toppages = readlines(tex.jobname .. '.lrtop')
+L.newtop = {}
+L.occ = {}
+
+-- key of the n-th occurrence of a marker: 'S:A1N1R1', 'S:A1N1R1#2', ...
+local function occkey(kind, id)
+  local k = kind .. ':' .. id
+  local n = (L.occ[k] or 0) + 1
+  L.occ[k] = n
+  if n > 1 then k = k .. '#' .. n end
+  return k
+end
+
+function L.put(key)
+  local n = node.new(WHATSIT, USER)
+  n.user_id = L.userid
+  n.type = 115 -- string
+  n.value = key
+  node.write(n)
+end
+
+-- kind: S (score start), E (score end), F (feast, id = code:level), N (nocturn, id = feast:number)
+function L.mark(kind, id)
+  local key = occkey(kind, id)
+  if L.breaks[key] then
+    tex.sprint('\\newpage\\directlua{lrlayout.put("' .. key .. '")}')
+  else
+    L.put(key)
+  end
+  if kind == 'F' and L.toppages[key] then
+    tex.sprint('\\thispagestyle{empty}')
+  end
+end
+
+-- text features of a score line: first text glyph is a versicle sign, and
+-- presence of the repetenda sign
+local textfont = {}
+local function istext(fid)
+  local v = textfont[fid]
+  if v == nil then
+    local f = font.getfont(fid)
+    local name = f and (f.fullname or f.name or '') or ''
+    v = not (name:find('gre') or name:find('Zallman'))
+    textfont[fid] = v
+  end
+  return v
+end
+
+local function linefeatures(box)
+  local first, dagger, versicle = nil, false, false
+  local function walk(head)
+    for n in node.traverse(head) do
+      if n.id == GLYPH then
+        if istext(n.font) then
+          if first == nil then first = n.char end
+          if n.char == 0x2020 then dagger = true end
+          if n.char == 0x2123 then versicle = true end
+        end
+      elseif (n.id == HLIST or n.id == VLIST) and n.head then
+        walk(n.head)
+      end
+    end
+  end
+  walk(box.head)
+  local s = ''
+  if first == 0x2123 then s = s .. 'V' end
+  if versicle then s = s .. 'v' end
+  if dagger then s = s .. 'D' end
+  return s
+end
+
+local dump
+local function dumpfile()
+  if not dump then
+    dump = io.open(tex.jobname .. '.lrdump', 'w')
+    dump:write(string.format('VSIZE %d MAXDEPTH %d TOPSKIP %d CAP %d\n',
+      tex.vsize, tex.maxdepth, tex.topskip.width, L.cap))
+  end
+  return dump
+end
+
+local function writepage(head, size)
+  local f = dumpfile()
+  f:write(string.format('PAGE %d %d\n', tex.count['c@page'], size))
+  for n in node.traverse(head) do
+    local id = n.id
+    if id == HLIST or id == VLIST then
+      local feat = (id == HLIST) and linefeatures(n) or ''
+      f:write(string.format('B %d %d %s\n', n.height, n.depth, feat))
+    elseif id == RULE then
+      f:write(string.format('B %d %d\n', n.height, n.depth))
+    elseif id == GLUE then
+      f:write(string.format('G %d %d %d %d %d %d\n', n.width, n.stretch, n.stretch_order, n.shrink, n.shrink_order, n.subtype))
+    elseif id == KERN then
+      f:write(string.format('K %d\n', n.kern))
+    elseif id == PENALTY then
+      f:write(string.format('P %d\n', n.penalty))
+    elseif id == WHATSIT and n.subtype == USER and n.user_id == L.userid then
+      f:write('M ' .. n.value .. '\n')
+    elseif id == WHATSIT or id == MARK or id == INS then
+      -- \label, anchors, marks: not discarded at a break, and they make the
+      -- following glue a legal breakpoint
+      f:write('W\n')
+    end
+  end
+  f:write(string.format('END %d\n', tex.outputpenalty))
+  f:flush()
+end
+
+-- a level 1 or 2 feast marker before the first box of the page
+local function feastattop(head)
+  for n in node.traverse(head) do
+    if n.id == HLIST or n.id == VLIST or n.id == RULE then return nil end
+    if n.id == WHATSIT and n.subtype == USER and n.user_id == L.userid then
+      local v = n.value
+      if v:match('^F:') then
+        local level = v:match('^F:[^:]*:(%d)')
+        if level == '1' or level == '2' then return v end
+      end
+    end
+  end
+end
+
+local function aerate(head, size)
+  local box = node.vpack(node.copy_list(head))
+  local excess = size - box.height - box.depth
+  node.flush_list(box)
+  if excess <= 0 then return end
+  -- one interval per pair of consecutive boxes: the last glue between them
+  local gaps, seenbox, lastglue = {}, false, nil
+  for n in node.traverse(head) do
+    if n.id == HLIST or n.id == VLIST or n.id == RULE then
+      if seenbox and lastglue then gaps[#gaps + 1] = lastglue end
+      seenbox, lastglue = true, nil
+    elseif n.id == GLUE and n.stretch_order == 0 then
+      lastglue = n
+    end
+  end
+  if #gaps == 0 then return end
+  local per = math.min(excess / #gaps, L.cap)
+  for _, g in ipairs(gaps) do
+    g.width = g.width + per
+  end
+  -- every other stretch is neutralised by a final fill
+  for n in node.traverse_id(GLUE, head) do
+    if n.stretch_order == 0 then n.stretch = 0 end
+  end
+  local fill = node.new(GLUE)
+  fill.stretch, fill.stretch_order = 65536, 2
+  node.insert_after(head, node.tail(head), fill)
+end
+
+-- multicols and paracol install their own output routine (multicols runs it
+-- with \outputpenalty -10000 to take the partial page): only LaTeX's own
+-- routine ships pages
+local function incolumns()
+  local out = tex.output or ''
+  return not out:find('@makecol', 1, true)
+end
+
+local function preoutput(head, groupcode, size, packtype, maxdepth)
+  -- below -10000, LaTeX's output routine does internal work (\clearpage,
+  -- floats): not a page
+  if not head or tex.outputpenalty < -10000 or incolumns() then return head end
+  writepage(head, size)
+  if not L.measure then
+    local top = feastattop(head)
+    if top then L.newtop[top] = true end
+    aerate(head, size)
+  end
+  return head
+end
+
+luatexbase.add_to_callback('pre_output_filter', preoutput, 'lrlayout')
+
+luatexbase.add_to_callback('stop_run', function()
+  if dump then dump:close() end
+  if not L.measure then
+    local f = io.open(tex.jobname .. '.lrtop', 'w')
+    local keys = {}
+    for k in pairs(L.newtop) do keys[#keys + 1] = k end
+    table.sort(keys)
+    for _, k in ipairs(keys) do f:write(k .. '\n') end
+    f:close()
+  end
+end, 'lrlayout')
