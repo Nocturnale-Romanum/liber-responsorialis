@@ -39,8 +39,9 @@ def main():
                     turns[info[1]].append((p, info[0], cost))
                 else:
                     facing += 1
-            if plan.orphan_title(seg, s, e):
-                orphans.append(p)
+            title = plan.orphan_title(seg, s, e)
+        else:
+            title = False
         # blank space beyond the aeration
         total, depth = 0, 0
         for x in nodes[s:e]:
@@ -51,6 +52,8 @@ def main():
                 total += depth + x[1]
                 depth = 0
         rest = size - total - depth - plan.aeration_room(nodes, s, e, args.maxpitch)
+        if title and rest < plan.ILLUSTRATION:
+            orphans.append(p)
         if rest > 20 * 65536:
             white.append((p, rest / 65536))
 
@@ -67,7 +70,7 @@ def main():
         for p, w in white:
             print(f'    p. {p}: {w:.0f} pt')
     if orphans:
-        print('titles alone at the bottom of a page:', ', '.join(map(str, orphans)))
+        print('titles alone at the bottom of a page, with less than 4 cm of blank below:', ', '.join(map(str, orphans)))
 
 
 if __name__ == '__main__':

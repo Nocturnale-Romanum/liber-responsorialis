@@ -29,7 +29,8 @@ choisit les sauts de page, et un filtre Lua aère les pages incomplètes.
 - chaque page (`--page-cost`, à régler pour tenir sous 550 pages, si possible 520) ;
 - le blanc laissé en bas de page une fois l'aération plafonnée épuisée.
 
-Un titre ne reste jamais seul en bas de page. Les blocs mis en page à la main
+Un titre ne reste jamais seul en bas de page, sauf s'il reste au moins 4 cm de
+blanc en dessous (place pour une illustration). Les blocs mis en page à la main
 (prolégomènes, `lr20`, index) sont décrits dans `layout/<jobname>.json` avec
 leur nombre de pages et, si besoin, la parité de leur première page.
 

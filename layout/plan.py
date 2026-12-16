@@ -42,6 +42,8 @@ def is_feria(feast):
     return (re.search('F[2-7]', code) is not None and level != '1'
             and code.removeprefix('EX') not in WEEKDAY_FEASTS)
 
+# a title may end a page only above room for an illustration
+ILLUSTRATION = round(40 / 25.4 * 72.27 * 65536)
 MAXPITCH = 80 * 65536  # maximal distance between the baselines of two aerated staves
 
 AWFUL, INF_BAD, DEPLORABLE, EJECT = 0x3FFFFFFF, 10000, 100000, -10000
@@ -292,8 +294,10 @@ def orphan_title(seg, start, end):
     # material ends on this page
     for j in range(end, len(nodes)):
         x = nodes[j]
-        if x[0] == 'M' and x[1][0] in 'FN':
+        if x[0] == 'M' and x[1][0] == 'F':
             return False
+        if x[0] == 'M' and x[1][0] == 'N':
+            return True
         if x[0] == 'M' and x[1][0] == 'S':
             return True
         if x[0] == 'B':
@@ -357,7 +361,7 @@ def plan_segment(seg, geo, first_page, end_parity=None):
         for e, nx, nt, gp, forced, nlo in options:
             if nx <= s:
                 continue
-            if orphan_title(seg, s, e):
+            if orphan_title(seg, s, e) and geo.vsize - nt - gp < ILLUSTRATION:
                 continue
             c = COSTS['page'] + page_cost(geo, nt, gp)
             tc, _ = turn_cost(seg, e, nx, turned=(par == 1))
