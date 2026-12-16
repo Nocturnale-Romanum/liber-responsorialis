@@ -13,13 +13,15 @@
 --    layout/plan.py (in measure mode) and layout/report.py read.
 --
 -- Measure mode (\def\lrmeasure{} before loading): no breaks, no aeration,
--- and a giant \textheight so that each chapter flows on a single page.
+-- and a giant \textheight so that each chapter flows on a single page, or on
+-- several joined at pieces (J marker).
 
 lrlayout = lrlayout or {}
 local L = lrlayout
 L.cap = tex.sp('8mm')
 L.measure = token.is_defined('lrmeasure')
 L.userid = 0x4c52 -- 'LR'
+L.joinat = tex.sp('12000pt') -- measure mode: break the giant page before the next piece
 
 local GLUE, KERN, PENALTY = node.id('glue'), node.id('kern'), node.id('penalty')
 local HLIST, VLIST, RULE, GLYPH = node.id('hlist'), node.id('vlist'), node.id('rule'), node.id('glyph')
@@ -64,7 +66,11 @@ end
 -- kind: S (score start), E (score end), F (feast, id = code:level), N (nocturn, id = feast:number)
 function L.mark(kind, id)
   local key = occkey(kind, id)
-  if L.breaks[key] then
+  if L.measure and kind == 'S' and tex.pagetotal > L.joinat then
+    -- the giant page is filling up: break it here, before a piece, where
+    -- nothing is discarded; the J marker tells the planner to join the pages
+    tex.sprint('\\directlua{lrlayout.put("J")}\\penalty-10000 \\directlua{lrlayout.put("' .. key .. '")}')
+  elseif L.breaks[key] then
     tex.sprint('\\newpage\\directlua{lrlayout.put("' .. key .. '")}')
   else
     L.put(key)
@@ -121,28 +127,41 @@ local function dumpfile()
   return dump
 end
 
+local function writenode(f, n)
+  local id = n.id
+  if id == HLIST or id == VLIST then
+    local feat = (id == HLIST) and linefeatures(n) or ''
+    f:write(string.format('B %d %d %s\n', n.height, n.depth, feat))
+  elseif id == RULE then
+    f:write(string.format('B %d %d\n', n.height, n.depth))
+  elseif id == GLUE then
+    f:write(string.format('G %d %d %d %d %d %d\n', n.width, n.stretch, n.stretch_order, n.shrink, n.shrink_order, n.subtype))
+  elseif id == KERN then
+    f:write(string.format('K %d\n', n.kern))
+  elseif id == PENALTY then
+    f:write(string.format('P %d\n', n.penalty))
+  elseif id == WHATSIT and n.subtype == USER and n.user_id == L.userid then
+    f:write('M ' .. n.value .. '\n')
+  elseif id == WHATSIT or id == MARK or id == INS then
+    -- \label, anchors, marks: not discarded at a break, and they make the
+    -- following glue a legal breakpoint
+    f:write('W\n')
+  end
+end
+
 local function writepage(head, size)
   local f = dumpfile()
   f:write(string.format('PAGE %d %d\n', tex.count['c@page'], size))
-  for n in node.traverse(head) do
-    local id = n.id
-    if id == HLIST or id == VLIST then
-      local feat = (id == HLIST) and linefeatures(n) or ''
-      f:write(string.format('B %d %d %s\n', n.height, n.depth, feat))
-    elseif id == RULE then
-      f:write(string.format('B %d %d\n', n.height, n.depth))
-    elseif id == GLUE then
-      f:write(string.format('G %d %d %d %d %d %d\n', n.width, n.stretch, n.stretch_order, n.shrink, n.shrink_order, n.subtype))
-    elseif id == KERN then
-      f:write(string.format('K %d\n', n.kern))
-    elseif id == PENALTY then
-      f:write(string.format('P %d\n', n.penalty))
-    elseif id == WHATSIT and n.subtype == USER and n.user_id == L.userid then
-      f:write('M ' .. n.value .. '\n')
-    elseif id == WHATSIT or id == MARK or id == INS then
-      -- \label, anchors, marks: not discarded at a break, and they make the
-      -- following glue a legal breakpoint
-      f:write('W\n')
+  for n in node.traverse(head) do writenode(f, n) end
+  if L.measure then
+    -- the glues, kerns and penalties after the break, back on the
+    -- contribution list, are discarded at the top of the next page: the
+    -- planner needs them to join the giant pages (the break node itself
+    -- comes first, its penalty set to 10000)
+    f:write('REST\n')
+    for n in node.traverse(tex.lists.contrib_head) do
+      if n.id ~= GLUE and n.id ~= KERN and n.id ~= PENALTY then break end
+      writenode(f, n)
     end
   end
   f:write(string.format('END %d\n', tex.outputpenalty))

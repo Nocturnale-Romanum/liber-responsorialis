@@ -66,7 +66,8 @@ def main():
     print(f'{len(nums)} pages (last page number {nums[-1]})')
     print(f'pieces across facing pages: {facing}')
     for kind, lst in turns.items():
-        print(f'{kind}: {len(lst)}')
+        feria = sum(1 for _, piece, _ in lst if piece in seg.feria)
+        print(f'{kind}: {len(lst)} (in ferias: {feria})')
         if args.verbose:
             for p, piece, cost in lst:
                 print(f'    p. {p}-{p + 1}  {piece}  (cost {cost})')

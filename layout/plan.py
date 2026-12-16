@@ -9,6 +9,7 @@ aeration is spent. Writes layout/<jobname>.breaks.
 """
 import argparse
 import os
+import re
 import sys
 from heapq import heappop, heappush
 
@@ -26,6 +27,21 @@ COSTS = {
     'white_per_pt': 0.01,         # blank space left at the bottom once the aeration is spent
     'page': 8,                    # every page (Lagrange multiplier on the page count)
 }
+# in ferias, each turn costs one level less: other -> versicle -> repetenda
+FERIA_KIND = {'turn_other': 'turn_before_versicle',
+              'turn_before_versicle': 'turn_before_repetenda',
+              'turn_before_repetenda': 'turn_before_repetenda'}
+# great feasts on a weekday (also with the EX prefix of the appendix), not
+# treated as ferias; neither are feasts of the first class
+WEEKDAY_FEASTS = ('Q6F5', 'Q6F6', 'Q6F7', 'H1F5', 'H2F6')
+
+
+def is_feria(feast):
+    """`feast` is the id of an F marker, code:level."""
+    code, _, level = feast.partition(':')
+    level = level.split('#', 1)[0]
+    return (re.search('F[2-7]', code) is not None and level != '1'
+            and code.removeprefix('EX') not in WEEKDAY_FEASTS)
 
 AWFUL, INF_BAD, DEPLORABLE, EJECT = 0x3FFFFFFF, 10000, 100000, -10000
 
@@ -190,13 +206,18 @@ class Segment:
         # piece membership of each line box, and line features
         self.piece_of = {}     # box index -> (piece key, line number)
         self.pieces = {}       # piece key -> list of box indices
-        cur = None
+        self.feria = set()     # pieces of a feria
+        cur = feast = None
         for i, x in enumerate(nodes):
             if x[0] == 'M':
                 kind = x[1].split(':', 1)[0]
-                if kind == 'S':
+                if kind == 'F':
+                    feast = x[1][2:]
+                elif kind == 'S':
                     cur = x[1][2:]
                     self.pieces[cur] = []
+                    if feast and is_feria(feast):
+                        self.feria.add(cur)
                 elif kind == 'E':
                     cur = None
             elif x[0] == 'B' and cur is not None:
@@ -227,7 +248,7 @@ def turn_cost(seg, end, nxt, turned):
             kind = 'turn_before_versicle'
         else:
             kind = 'turn_other'
-        cost += COSTS[kind]
+        cost += COSTS[FERIA_KIND[kind] if piece in seg.feria else kind]
         if la == 0:
             cost += COSTS['isolated_bottom_turn']
         if lb == len(lines) - 1:
@@ -348,6 +369,7 @@ def main():
     ap.add_argument('--config', default=None, help='layout/<volume>.cfg: fixed blocks and constraints')
     ap.add_argument('--page-cost', type=float, default=COSTS['page'])
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--pages', default=None, help='write the planned page of each marker to this file')
     args = ap.parse_args()
     COSTS['page'] = args.page_cost
 
@@ -385,6 +407,8 @@ def main():
     page = cfg.get('first_page', 1)
     all_breaks = []
     stats = {'turn_before_repetenda': 0, 'turn_before_versicle': 0, 'turn_other': 0}
+    feria = dict.fromkeys(stats, 0)
+    pages_of = {}  # marker key -> planned page
     for i, u in enumerate(units):
         if u[0] == 'fixed':
             run = run_of[i]
@@ -408,16 +432,26 @@ def main():
         par, (cost, pages, final) = min(cands, key=lambda kv: kv[1][0])
         breaks, starts = backtrack(best, final)
         p = page
-        for s in starts:
+        for k, s in enumerate(starts):
             e, nx = page_end(seg, geo, s, breaks)
             _, info = turn_cost(seg, e, nx, turned=(p % 2 == 1))
             if info and info[1]:
                 stats[info[1]] += 1
+                if info[0] in seg.feria:
+                    feria[info[1]] += 1
+            stop = starts[k + 1] if k + 1 < len(starts) else len(seg.nodes)
+            for m in seg.markers:
+                if s <= m < stop:
+                    pages_of.setdefault(seg.nodes[m][1].split('#', 1)[0], p)
             p += 1
         all_breaks += [seg.nodes[m][1] for m in breaks]
         print(f'{seg_name(seg):24} pages {page}-{page + pages - 1}  breaks {len(breaks)}  cost {cost:.0f}')
         page += pages
-    print(f'total {page - 1} pages; turns: {stats}')
+    print(f'total {page - 1} pages; turns: {stats}; of which in ferias: {feria}')
+    if args.pages:
+        with open(args.pages, 'w') as f:
+            for key, p in pages_of.items():
+                f.write(f'{key} {p}\n')
     if not args.dry_run:
         path = os.path.join(os.path.dirname(os.path.abspath(__file__)), args.job + '.breaks')
         with open(path, 'w') as f:

@@ -585,6 +585,11 @@ end
 %%%%%%%%%%%%%%% SUBFILES %%%%%%%%%%%%%%%
 
 \usepackage{xr}
+%% Measure mode: references take the page numbers planned by layout/plan.py
+\ifdefined\lrmeasure
+  \let\lrexternaldocument\externaldocument
+  \renewcommand{\externaldocument}[2][]{\lrexternaldocument[#1]{\jobname-refs}}
+\fi
 \usepackage{subfiles}
 
 %% When we start a new subfile (new chapter), 

@@ -22,6 +22,8 @@ choisit les sauts de page, et un filtre Lua aère les pages incomplètes.
   la page suivante (on ne tourne qu'une fois), plus lourde juste avant un ℣,
   maximale ailleurs ; une dernière ligne seule en haut de page après une tourne
   est lourdement pénalisée, une première ligne seule en bas de page légèrement ;
+  dans les féries (code de fête contenant F2 à F7, sauf Q6F5, Q6F6, Q6F7, H1F5,
+  H2F6 et les fêtes de rang 1), chaque tourne coûte un cran de moins ;
 - chaque page (`--page-cost`, à régler pour tenir sous 550 pages, si possible 520) ;
 - le blanc laissé en bas de page une fois l'aération plafonnée épuisée.
 
@@ -32,19 +34,24 @@ leur nombre de pages et, si besoin, la parité de leur première page.
 ## Procédure
 
 ```sh
-# 1. mesure : chaque chapitre coulé d'un seul tenant, sans sauts planifiés
-lualatex -jobname=lrt-measure '\def\lrmeasure{}\input{liber-responsorialis_temporale}'
-# 2. planification
-python3 layout/plan.py lrt-measure.lrdump --job liber-responsorialis_temporale \
-    --config layout/liber-responsorialis_temporale.json
-# 3. compilation normale, deux fois (renvois de pages, en-têtes)
-lualatex liber-responsorialis_temporale && lualatex liber-responsorialis_temporale
-# 4. contrôle
-python3 layout/report.py liber-responsorialis_temporale.lrdump -v
+layout/build.sh temporale [coût de page, 50 par défaut] [tours de mesure, 4]
 ```
 
-Les hauteurs de lignes de gregorio dépendent du `.gaux` de la passe précédente :
-avant la mesure, copier `liber-responsorialis_temporale.gaux` en
-`lrt-measure.gaux` (ou compiler deux fois en mode mesure).
+Il faut une compilation préalable du volume (`.aux` et `.gaux`) : les hauteurs
+des lignes de gregorio viennent du `.gaux`. Le script :
+
+1. compile en mode mesure (`-jobname=lrt-measure '\def\lrmeasure{}\input{…}'`) :
+   chaque chapitre coulé d'un seul tenant sur une page géante (quand elle se
+   remplit, elle est coupée juste avant une pièce, là où rien n'est perdu, et
+   `plan.py` recolle les morceaux) ;
+2. planifie (`plan.py`), et note la page prévue de chaque marqueur
+   (`lrt-measure.lrpages`) ;
+3. recommence la mesure tant que les numéros de page des renvois changent : une
+   rubrique « pag. 99 » peut tenir sur une ligne et « pag. 353 » en prendre deux.
+   En mode mesure, les renvois lisent `lrt-measure-refs.aux`, écrit par
+   `refs.py` avec les pages prévues. Les rubriques dont les lignes ont changé
+   d'un tour à l'autre sont listées dans `lrt-measure.refchanges` ;
+4. reporte les pages prévues dans le `.aux` du volume, compile deux fois et
+   affiche le rapport (`report.py … -v` pour le détail des tournes).
 
 À refaire après toute modification des partitions ou du texte.

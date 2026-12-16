@@ -1,5 +1,6 @@
 """Reading the vertical lists dumped by layout/lrlayout.lua (<job>.lrdump)."""
 import json
+import sys
 
 
 def pt(sp):
@@ -7,7 +8,8 @@ def pt(sp):
 
 
 def parse(path):
-    """Yield (page number, size, nodes, outputpenalty) for every page."""
+    """Yield (page number, size, nodes, outputpenalty, rest) for every page;
+    rest (measure mode) holds the discardable nodes after the break, or None."""
     page = None
     with open(path, encoding='utf-8') as f:
         for line in f:
@@ -19,26 +21,33 @@ def parse(path):
                 continue
             if k == 'PAGE':
                 page = (int(w[1]), int(w[2]), [])
+                cur, rest = page[2], None
+            elif k == 'REST':
+                cur = rest = []
             elif k == 'END':
-                yield page[0], page[1], page[2], int(w[1])
+                yield page[0], page[1], page[2], int(w[1]), rest
                 page = None
             elif k == 'B':
-                page[2].append(('B', int(w[1]), int(w[2]), w[3] if len(w) > 3 else ''))
+                cur.append(('B', int(w[1]), int(w[2]), w[3] if len(w) > 3 else ''))
             elif k == 'G':
-                page[2].append(('G',) + tuple(int(x) for x in w[1:7]))
+                cur.append(('G',) + tuple(int(x) for x in w[1:7]))
             elif k == 'K':
-                page[2].append(('K', int(w[1])))
+                cur.append(('K', int(w[1])))
             elif k == 'P':
-                page[2].append(('P', int(w[1])))
+                cur.append(('P', int(w[1])))
             elif k == 'M':
-                page[2].append(('M', w[1]))
+                cur.append(('M', w[1]))
             elif k == 'W':
-                page[2].append(('W',))
+                cur.append(('W',))
 
 
 def strip_topskip(nodes):
-    if nodes and nodes[0][0] == 'G' and nodes[0][6] == 10:
-        return nodes[1:]
+    """Remove the \\topskip glue, put before the first box of the page."""
+    for i, x in enumerate(nodes):
+        if x[0] == 'B':
+            break
+        if x[0] == 'G' and x[6] == 10:
+            return nodes[:i] + nodes[i + 1:]
     return nodes
 
 
@@ -72,15 +81,34 @@ def with_needspace(nodes):
 def read_segments(path):
     """Concatenate the giant pages of a measure-mode dump into segments,
     a segment ending at each forced break (\\newpage in the source)."""
-    segments, cur = [], []
-    for _, _, nodes, penalty in parse(path):
+    segments, cur, last_penalty, last_rest = [], [], 10000, None
+    for _, _, nodes, penalty, rest in parse(path):
         if penalty < -10000:
             continue  # LaTeX's internal output (\clearpage, paracol): not a page
-        if cur:
-            # a giant page ended naturally: the glue discarded at the break
-            # was a breakpoint, keep one
-            cur.append(('G', 0, 0, 0, 0, 0, 0))
+        if cur and last_penalty == 'J':
+            pass  # broken before a piece in measure mode: nothing was discarded
+        elif cur:
+            # a giant page ended naturally: put back what was discarded at
+            # the break (the material arriving after the output is lost)
+            print(f'warning: {path}: giant page broken at penalty {last_penalty}', file=sys.stderr)
+            if last_rest:
+                if last_penalty != 10000 and last_rest[0] == ('P', 10000):
+                    last_rest = [('P', last_penalty)] + last_rest[1:]
+                cur += last_rest
+            elif last_penalty == 10000:
+                # older dumps: the glue of the break was a breakpoint, keep one
+                cur.append(('G', 0, 0, 0, 0, 0, 0))
+            else:
+                cur.append(('P', last_penalty))
+                if cur[-2] == needspace_nodes()[0] and last_penalty == -100:
+                    cur += needspace_nodes()[2:]
+        if ('M', 'J') in nodes[-2:]:
+            # see lrlayout.mark (older dumps: the piece marker may follow)
+            cur += strip_topskip([x for x in nodes if x != ('M', 'J')])
+            last_penalty, last_rest = 'J', None
+            continue
         cur += strip_topskip(nodes)
+        last_penalty, last_rest = penalty, rest
         if penalty <= -10000:
             if substantial(cur):
                 segments.append(cur)
@@ -93,7 +121,7 @@ def read_segments(path):
 def read_pages(path):
     """Pages of a normal compilation, the last shipment of each page number winning."""
     pages = {}
-    for num, size, nodes, penalty in parse(path):
+    for num, size, nodes, penalty, _ in parse(path):
         if penalty >= -10000:
             pages[num] = (size, nodes, penalty)
     return pages

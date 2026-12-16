@@ -16,3 +16,6 @@ nocturnale-romanum/
 *.lrdump
 *.lrtop
 *-measure.pdf
+*.lrpages
+*.lrdump.previous
+*.refchanges
