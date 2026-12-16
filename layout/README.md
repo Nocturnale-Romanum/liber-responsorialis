@@ -9,8 +9,10 @@ choisit les sauts de page, et un filtre Lua aère les pages incomplètes.
   (`S:<code>`, `E:<code>`, `F:<fête>:<rang>`, `N:<fête>:<nocturne>`).
 - `layout/<jobname>.breaks` liste les marqueurs devant lesquels un `\newpage`
   est inséré. Il est écrit par `plan.py`.
-- Une page incomplète voit son blanc réparti entre ses lignes, à raison de 8 mm
-  au plus par intervalle (`lrlayout.cap`) ; le reste va en bas de page.
+- Une page incomplète voit son blanc réparti entre ses portées, tant que leurs
+  lignes de base restent à 80 pt au plus l'une de l'autre (`lrlayout.maxpitch`) ;
+  le reste va en bas de page. Les rubriques et les titres gardent l'espacement
+  par défaut de LaTeX.
 - Une fête de rang 1 ou 2 dont le titre ouvre une page perd l'en-tête de cette
   page (effet à la compilation suivante, via `<jobname>.lrtop`).
 - Chaque page est consignée dans `<jobname>.lrdump`, que lisent `plan.py` et

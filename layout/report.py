@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Layout report of a compiled volume, from its <jobname>.lrdump:
 page turns inside pieces (with their kind), pages whose blank space exceeds
-the capped aeration, and titles left alone at the bottom of a page."""
+the aeration, and titles left alone at the bottom of a page."""
 import argparse
 import os
 import sys
@@ -14,7 +14,7 @@ import plan  # noqa: E402
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('dump')
-    ap.add_argument('--cap', type=int, default=1491743)
+    ap.add_argument('--maxpitch', type=int, default=plan.MAXPITCH)
     ap.add_argument('-v', '--verbose', action='store_true', help='list every turn')
     args = ap.parse_args()
 
@@ -28,7 +28,7 @@ def main():
         bounds.append((p, s, len(nodes), size))
     seg = plan.Segment(nodes)
 
-    turns = {'turn_before_repetenda': [], 'turn_before_versicle': [], 'turn_other': []}
+    turns = {'turn_before_repetenda': [], 'turn_before_verse': [], 'turn_other': []}
     facing, white, orphans = 0, [], []
     for k, (p, s, e, size) in enumerate(bounds):
         if k + 1 < len(bounds) and bounds[k + 1][0] == p + 1:
@@ -41,25 +41,16 @@ def main():
                     facing += 1
             if plan.orphan_title(seg, s, e):
                 orphans.append(p)
-        # blank space beyond the capped aeration
-        box_total, seen, glue, gaps, total, depth = 0, False, False, 0, 0, 0
+        # blank space beyond the aeration
+        total, depth = 0, 0
         for x in nodes[s:e]:
             if x[0] == 'B':
                 total += depth + x[1]
                 depth = x[2]
-                if seen and glue:
-                    gaps += 1
-                seen, glue = True, False
-            elif x[0] == 'G':
+            elif x[0] in 'GK':
                 total += depth + x[1]
                 depth = 0
-                if x[3] == 0:
-                    glue = True
-            elif x[0] == 'K':
-                total += depth + x[1]
-                depth = 0
-        excess = size - total - depth
-        rest = excess - min(excess / gaps, args.cap) * gaps if gaps and excess > 0 else max(excess, 0)
+        rest = size - total - depth - plan.aeration_room(nodes, s, e, args.maxpitch)
         if rest > 20 * 65536:
             white.append((p, rest / 65536))
 

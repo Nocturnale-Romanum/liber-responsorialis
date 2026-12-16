@@ -4,8 +4,7 @@
 Reads the vertical list dumped by a measure-mode compilation (see README.md),
 simulates TeX's page builder, and chooses before which titles and pieces a
 \\newpage is inserted, so as to minimise a cost made of page turns inside
-pieces, pages, and blank space left at the bottom of pages once the capped
-aeration is spent. Writes layout/<jobname>.breaks.
+pieces, pages, and blank space left at the bottom of pages once the aeration is spent. Writes layout/<jobname>.breaks.
 """
 import argparse
 import os
@@ -19,17 +18,17 @@ import lrdump  # noqa: E402
 # --- costs -----------------------------------------------------------------
 COSTS = {
     'turn_before_repetenda': 2,   # the repetenda sign is on the next page: one turn only
-    'turn_before_versicle': 15,   # the turn falls right before a versicle
+    'turn_before_verse': 15,   # the turn falls right before a verse
     'turn_other': 40,             # any other turn inside a piece
     'isolated_bottom_turn': 2,    # first line of a piece alone at the bottom of a turned page
     'isolated_top_turn': 30,      # last line of a piece alone at the top of a page after a turn
     'isolated_top_facing': 1,     # same, on a facing page
-    'white_per_pt': 0.01,         # blank space left at the bottom once the aeration is spent
+    'white_per_pt': 0.001,        # blank space left at the bottom once the aeration is spent
     'page': 8,                    # every page (Lagrange multiplier on the page count)
 }
-# in ferias, each turn costs one level less: other -> versicle -> repetenda
-FERIA_KIND = {'turn_other': 'turn_before_versicle',
-              'turn_before_versicle': 'turn_before_repetenda',
+# in ferias, each turn costs one level less: other -> verse -> repetenda
+FERIA_KIND = {'turn_other': 'turn_before_verse',
+              'turn_before_verse': 'turn_before_repetenda',
               'turn_before_repetenda': 'turn_before_repetenda'}
 # great feasts on a weekday (also with the EX prefix of the appendix), not
 # treated as ferias; neither are feasts of the first class
@@ -42,6 +41,8 @@ def is_feria(feast):
     level = level.split('#', 1)[0]
     return (re.search('F[2-7]', code) is not None and level != '1'
             and code.removeprefix('EX') not in WEEKDAY_FEASTS)
+
+MAXPITCH = 80 * 65536  # maximal distance between the baselines of two aerated staves
 
 AWFUL, INF_BAD, DEPLORABLE, EJECT = 0x3FFFFFFF, 10000, 100000, -10000
 
@@ -64,17 +65,17 @@ def badness(t, s):
 
 
 class Geometry:
-    def __init__(self, vsize, maxdepth, topskip, cap):
-        self.vsize, self.maxdepth, self.topskip, self.cap = vsize, maxdepth, topskip, cap
+    def __init__(self, vsize, maxdepth, topskip, maxpitch):
+        self.vsize, self.maxdepth, self.topskip, self.maxpitch = vsize, maxdepth, topskip, maxpitch
 
 
 def build_page(nodes, start, geo, forced=None):
     """Run TeX's page builder from nodes[start].
 
     `forced` is the index of a marker before which a \\newpage is inserted.
-    Returns (end, next_start, natural, gaps, fired): the page holds
+    Returns (end, next_start, natural, room, fired): the page holds
     nodes[start:end], the next page starts at next_start, `natural` is the
-    packed height of the page, `gaps` the number of intervals between its
+    packed height of the page, `room` how much aeration its staves can take
     boxes, and `fired` the index at which TeX decided to break (the page
     overflowed there): a \\newpage before any marker up to `fired` wins over
     the natural break."""
@@ -177,24 +178,37 @@ def build_page(nodes, start, geo, forced=None):
     if i < n:
         fired = i
     end, natural = best
-    gaps = count_gaps(nodes, start, end)
+    room = aeration_room(nodes, start, end, geo.maxpitch)
     if forced is not None and end == forced:
         nxt = forced
     else:
         nxt = end
-    return end, nxt, natural, gaps, fired
+    return end, nxt, natural, room, fired
 
 
-def count_gaps(nodes, start, end):
-    seen, glue, gaps = False, False, 0
-    for node in nodes[start:end]:
-        if node[0] == 'B':
-            if seen and glue:
-                gaps += 1
-            seen, glue = True, False
-        elif node[0] == 'G' and node[3] == 0:
-            glue = True
+STAFF = 30 * 65536  # a box taller than this is a line of score
+
+
+def staff_gaps(nodes, start, end, maxpitch):
+    """Intervals between consecutive lines of score: (index of the glue that
+    takes the aeration, room left below the maximal pitch between baselines)."""
+    gaps = []
+    prev, between, glue = None, 0, None
+    for i in range(start, end):
+        x = nodes[i]
+        if x[0] == 'B':
+            if prev is not None and glue is not None and x[1] > STAFF and prev[1] > STAFF:
+                gaps.append((glue, max(maxpitch - (prev[2] + between + x[1]), 0)))
+            prev, between, glue = x, 0, None
+        elif x[0] in 'GK':
+            between += x[1]
+            if x[0] == 'G' and x[3] == 0:
+                glue = i
     return gaps
+
+
+def aeration_room(nodes, start, end, maxpitch):
+    return sum(r for _, r in staff_gaps(nodes, start, end, maxpitch))
 
 
 class Segment:
@@ -245,7 +259,7 @@ def turn_cost(seg, end, nxt, turned):
         if dline is not None and lb <= dline:
             kind = 'turn_before_repetenda'
         elif 'V' in nodes[lines[lb]][3]:
-            kind = 'turn_before_versicle'
+            kind = 'turn_before_verse'
         else:
             kind = 'turn_other'
         cost += COSTS[FERIA_KIND[kind] if piece in seg.feria else kind]
@@ -287,12 +301,9 @@ def orphan_title(seg, start, end):
     return False
 
 
-def page_cost(geo, natural, gaps):
-    excess = geo.vsize - natural
-    if excess <= 0 or gaps == 0:
-        return max(excess, 0) * COSTS['white_per_pt'] / 65536
-    per = min(excess / gaps, geo.cap)
-    white = excess - per * gaps
+def page_cost(geo, natural, room):
+    """Blank space left at the bottom once the staves are aerated."""
+    white = max(geo.vsize - natural - room, 0)
     return white / 65536 * COSTS['white_per_pt']
 
 
@@ -384,7 +395,7 @@ def main():
 
     cfg = lrdump.read_config(args.config) if args.config else {}
     geo = Geometry(cfg.get('vsize', 33191302), cfg.get('maxdepth', 360448),
-                   cfg.get('topskip', 720896), cfg.get('cap', 1491743))
+                   cfg.get('topskip', 720896), cfg.get('maxpitch', MAXPITCH))
     segs = [Segment(n) for n in lrdump.read_segments(args.dump)]
     # consecutive fixed segments (no title or piece of their own, or listed in
     # the configuration) form fixed blocks whose page count is given by the
@@ -415,7 +426,7 @@ def main():
 
     page = cfg.get('first_page', 1)
     all_breaks = []
-    stats = {'turn_before_repetenda': 0, 'turn_before_versicle': 0, 'turn_other': 0}
+    stats = {'turn_before_repetenda': 0, 'turn_before_verse': 0, 'turn_other': 0}
     feria = dict.fromkeys(stats, 0)
     pages_of = {}  # marker key -> planned page
     for i, u in enumerate(units):

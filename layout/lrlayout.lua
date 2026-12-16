@@ -6,7 +6,9 @@
 -- 2. Breaks: layout/<jobname>.breaks (written by layout/plan.py) lists the
 --    markers before which a \newpage is inserted.
 -- 3. Aeration: when a page is not full, its free space is distributed between
---    its lines, up to lrlayout.cap per interval; the rest goes to the bottom.
+--    its lines of score, as long as their baselines are at most
+--    lrlayout.maxpitch apart; the rest goes to the bottom of the page, and
+--    nothing else (rubrics, titles) is stretched.
 -- 4. Page style: a level 1 or 2 feast whose title opens a page gets an empty
 --    page style (no running head). Takes effect on the next compilation.
 -- 5. Dump: every page's vertical list is written to <jobname>.lrdump, which
@@ -18,7 +20,8 @@
 
 lrlayout = lrlayout or {}
 local L = lrlayout
-L.cap = tex.sp('8mm')
+L.maxpitch = tex.sp('80pt')
+L.staff = tex.sp('30pt') -- a line taller than this is a line of score
 L.measure = token.is_defined('lrmeasure')
 L.userid = 0x4c52 -- 'LR'
 L.joinat = tex.sp('12000pt') -- measure mode: break the giant page before the next piece
@@ -122,7 +125,7 @@ local function dumpfile()
   if not dump then
     dump = io.open(tex.jobname .. '.lrdump', 'w')
     dump:write(string.format('VSIZE %d MAXDEPTH %d TOPSKIP %d CAP %d\n',
-      tex.vsize, tex.maxdepth, tex.topskip.width, L.cap))
+      tex.vsize, tex.maxdepth, tex.topskip.width, L.maxpitch))
   end
   return dump
 end
@@ -187,20 +190,32 @@ local function aerate(head, size)
   local excess = size - box.height - box.depth
   node.flush_list(box)
   if excess <= 0 then return end
-  -- one interval per pair of consecutive boxes: the last glue between them
-  local gaps, seenbox, lastglue = {}, false, nil
+  -- intervals between consecutive lines of score: the last glue between
+  -- them, and the room left below the maximal pitch
+  local gaps, prev, between, lastglue = {}, nil, 0, nil
   for n in node.traverse(head) do
     if n.id == HLIST or n.id == VLIST or n.id == RULE then
-      if seenbox and lastglue then gaps[#gaps + 1] = lastglue end
-      seenbox, lastglue = true, nil
-    elseif n.id == GLUE and n.stretch_order == 0 then
-      lastglue = n
+      if prev and lastglue and n.id == HLIST and n.height > L.staff and prev.height > L.staff then
+        local room = L.maxpitch - (prev.depth + between + n.height)
+        if room > 0 then gaps[#gaps + 1] = {glue = lastglue, room = room} end
+      end
+      prev = (n.id == HLIST) and n or nil
+      between, lastglue = 0, nil
+    elseif n.id == GLUE then
+      between = between + n.width
+      if n.stretch_order == 0 then lastglue = n end
+    elseif n.id == KERN then
+      between = between + n.kern
     end
   end
-  if #gaps == 0 then return end
-  local per = math.min(excess / #gaps, L.cap)
+  -- equal shares, each interval up to its room
+  table.sort(gaps, function(a, b) return a.room < b.room end)
+  local left = #gaps
   for _, g in ipairs(gaps) do
-    g.width = g.width + per
+    local add = math.min(excess / left, g.room)
+    g.glue.width = g.glue.width + add
+    excess = excess - add
+    left = left - 1
   end
   -- every other stretch is neutralised by a final fill
   for n in node.traverse_id(GLUE, head) do

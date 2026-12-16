@@ -11,7 +11,7 @@ case "$1" in
   sanctorale) job=liber-responsorialis_sanctorale; measure=lrs-measure ;;
   *) echo "usage: $0 temporale|sanctorale [page cost] [max rounds]" >&2; exit 1 ;;
 esac
-cost=${2:-50}
+cost=${2:-35}
 rounds=${3:-4}
 cd "$(dirname "$0")/.."
 refs="$measure-refs.aux"
