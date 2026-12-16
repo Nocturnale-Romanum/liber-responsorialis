@@ -298,34 +298,43 @@ def page_cost(geo, natural, gaps):
 
 def plan_segment(seg, geo, first_page, end_parity=None):
     """Dynamic programming over page starts. Returns, for each parity of the
-    last page, (cost, pages, breaks, turns)."""
+    last page, (cost, pages, breaks, turns).
+
+    A state is (start index, page parity, lo): a page that ends naturally
+    forbids any \\newpage at the markers up to the point where TeX decided to
+    break it (lo), since TeX would have broken there instead."""
     nodes = seg.nodes
-    # state: (start index, page number parity) -> (cost, pages, back pointer, forced break)
-    best = {(0, first_page % 2): (0.0, 0, None, None)}
+    start = (0, first_page % 2, 0)
+    best = {start: (0.0, 0, None, None)}
     results = {}
     cache = {}
     # transitions always move forward: processing states by increasing start
     # index settles each of them before it is expanded
-    heap = [(0, first_page % 2)]
+    heap = [start]
     done = set()
     while heap:
-        s, par = heappop(heap)
-        if (s, par) in done:
+        state = heappop(heap)
+        if state in done:
             continue
-        done.add((s, par))
-        cost, pages, _, _ = best[(s, par)]
+        done.add(state)
+        s, par, lo = state
+        cost, pages, _, _ = best[state]
         if s >= len(nodes) or all(x[0] != 'B' for x in nodes[s:]):
             prev = results.get(par)
             if prev is None or cost < prev[0]:
-                results[par] = (cost, pages, (s, par))
+                results[par] = (cost, pages, state)
             continue
         key = (s, None)
         if key not in cache:
             cache[key] = build_page(nodes, s, geo)
         nat_end, nat_next, natural, gaps, fired = cache[key]
-        options = [(nat_end, nat_next, natural, gaps, None)]
+        if any(nat_next < m <= fired for m in seg.breakable):
+            nat_lo = fired
+        else:
+            nat_lo = 0
+        options = [(nat_end, nat_next, natural, gaps, None, nat_lo)]
         for m in seg.breakable:
-            if s < m <= fired:
+            if s < m <= fired and m > lo:
                 if not any(nodes[j][0] == 'B' for j in range(s, m)):
                     continue
                 k2 = (s, m)
@@ -333,8 +342,8 @@ def plan_segment(seg, geo, first_page, end_parity=None):
                     cache[k2] = build_page(nodes, s, geo, forced=m)
                 e, nx, nt, gp, _ = cache[k2]
                 if e == m:
-                    options.append((e, nx, nt, gp, m))
-        for e, nx, nt, gp, forced in options:
+                    options.append((e, nx, nt, gp, m, 0))
+        for e, nx, nt, gp, forced, nlo in options:
             if nx <= s:
                 continue
             if orphan_title(seg, s, e):
@@ -342,11 +351,11 @@ def plan_segment(seg, geo, first_page, end_parity=None):
             c = COSTS['page'] + page_cost(geo, nt, gp)
             tc, _ = turn_cost(seg, e, nx, turned=(par == 1))
             c += tc
-            state = (nx, 1 - par)
-            val = (cost + c, pages + 1, (s, par), forced)
-            if state not in best or val[0] < best[state][0]:
-                best[state] = val
-                heappush(heap, state)
+            nstate = (nx, 1 - par, nlo)
+            val = (cost + c, pages + 1, state, forced)
+            if nstate not in best or val[0] < best[nstate][0]:
+                best[nstate] = val
+                heappush(heap, nstate)
     return best, results
 
 
@@ -444,6 +453,13 @@ def main():
                 if s <= m < stop:
                     pages_of.setdefault(seg.nodes[m][1].split('#', 1)[0], p)
             p += 1
+        # what TeX will do with these breaks
+        s, replayed = 0, 0
+        while any(x[0] == 'B' for x in seg.nodes[s:]):
+            s = page_end(seg, geo, s, breaks)[1]
+            replayed += 1
+        if replayed != pages:
+            print(f'warning: {seg_name(seg)}: {pages} pages planned, {replayed} replayed', file=sys.stderr)
         all_breaks += [seg.nodes[m][1] for m in breaks]
         print(f'{seg_name(seg):24} pages {page}-{page + pages - 1}  breaks {len(breaks)}  cost {cost:.0f}')
         page += pages
