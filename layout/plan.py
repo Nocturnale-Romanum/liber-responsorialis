@@ -418,6 +418,8 @@ def main():
         else:
             units.append(('plan', seg))
     runs = list(cfg.get('fixed_runs', []))
+    if cfg.get('tail_pages') and units and units[-1][0] == 'fixed':
+        units.pop()  # the beginning of the tail (indices), counted in tail_pages
     nfixed = sum(1 for u in units if u[0] == 'fixed')
     if len(runs) != nfixed:
         sys.exit(f'{nfixed} fixed blocks found, {len(runs)} described in the configuration')
@@ -478,6 +480,10 @@ def main():
         all_breaks += [seg.nodes[m][1] for m in breaks]
         print(f'{seg_name(seg):24} pages {page}-{page + pages - 1}  breaks {len(breaks)}  cost {cost:.0f}')
         page += pages
+    if cfg.get('tail_pages'):
+        # material not laid out in measure mode (indices)
+        print(f'{"tail":24} pages {page}-{page + cfg["tail_pages"] - 1}  (fixed)')
+        page += cfg['tail_pages']
     print(f'total {page - 1} pages; turns: {stats}; of which in ferias: {feria}')
     if args.pages:
         with open(args.pages, 'w') as f:

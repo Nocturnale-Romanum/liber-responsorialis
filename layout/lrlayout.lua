@@ -36,8 +36,9 @@ local function readlines(path)
   local f = io.open(path, 'r')
   if f then
     for l in f:lines() do
-      l = l:gsub('%s*#.*$', ''):gsub('^%s+', ''):gsub('%s+$', '')
-      if l ~= '' then t[l] = true end
+      -- a comment line starts with #; elsewhere # marks an occurrence (see occkey)
+      l = l:gsub('^%s+', ''):gsub('%s+$', '')
+      if l ~= '' and l:sub(1, 1) ~= '#' then t[l] = true end
     end
     f:close()
   end
@@ -72,9 +73,12 @@ function L.mark(kind, id)
   if L.measure and kind == 'S' and tex.pagetotal > L.joinat then
     -- the giant page is filling up: break it here, before a piece, where
     -- nothing is discarded; the J marker tells the planner to join the pages
-    tex.sprint('\\directlua{lrlayout.put("J")}\\penalty-10000 \\directlua{lrlayout.put("' .. key .. '")}')
+    L.pending = key
+    tex.sprint('\\directlua{lrlayout.put("J")}\\penalty-10000 \\directlua{lrlayout.put(lrlayout.pending)}')
   elseif L.breaks[key] then
-    tex.sprint('\\newpage\\directlua{lrlayout.put("' .. key .. '")}')
+    -- the key goes through Lua, not through TeX, which would double its #
+    L.pending = key
+    tex.sprint('\\newpage\\directlua{lrlayout.put(lrlayout.pending)}')
   else
     L.put(key)
   end
