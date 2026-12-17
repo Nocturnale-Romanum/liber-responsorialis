@@ -83,8 +83,17 @@ function L.mark(kind, id)
   else
     L.put(key)
   end
+  if kind == 'N' then L.lastnocturn = key end
   if kind == 'F' and L.toppages[key] then
     tex.sprint('\\thispagestyle{empty}')
+  end
+end
+
+-- after a nocturn title: "Ut infra" if the title ends its page (U: lines of
+-- the breaks file)
+function L.afternocturn()
+  if L.lastnocturn and L.breaks['U:' .. L.lastnocturn] then
+    tex.sprint('\\utinfrarubric')
   end
 end
 

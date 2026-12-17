@@ -470,6 +470,7 @@ def main():
     stats = {'turn_before_repetenda': 0, 'turn_before_verse': 0, 'turn_other': 0}
     feria = dict.fromkeys(stats, 0)
     pages_of = {}  # marker key -> planned page
+    utinfra = []   # nocturn titles ending a page: "Ut infra" below them
     for i, u in enumerate(units):
         if u[0] == 'fixed':
             run = run_of[i]
@@ -500,6 +501,10 @@ def main():
                 stats[info[1]] += 1
                 if info[0] in seg.feria:
                     feria[info[1]] += 1
+            if orphan_title(seg, s, e):
+                last = [m for m in seg.markers if s <= m < e and seg.nodes[m][1][0] in 'FN'][-1]
+                if seg.nodes[last][1].startswith('N:'):
+                    utinfra.append('U:' + seg.nodes[last][1])
             stop = starts[k + 1] if k + 1 < len(starts) else len(seg.nodes)
             for m in seg.markers:
                 if s <= m < stop:
@@ -527,8 +532,9 @@ def main():
     if not args.dry_run:
         path = os.path.join(os.path.dirname(os.path.abspath(__file__)), args.job + '.breaks')
         with open(path, 'w') as f:
-            f.write('# written by layout/plan.py: a \\newpage is inserted before each marker below\n')
-            for b in all_breaks:
+            f.write('# written by layout/plan.py: a \\newpage is inserted before each marker below;\n'
+                '# U:<nocturn marker>: "Ut infra" under that nocturn title\n')
+            for b in all_breaks + utinfra:
                 f.write(b + '\n')
         print('wrote', path)
 

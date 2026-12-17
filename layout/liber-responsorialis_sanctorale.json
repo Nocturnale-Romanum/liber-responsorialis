@@ -1,5 +1,5 @@
 {
-  "comment": "Page layout of the LRS. Fixed blocks are laid out by hand, in this order; parity 0 means the block must start on a left (even) page. tail_pages: pages after the last segment, absent from the measure (indices).",
+  "comment": "Page layout of the LRS. Fixed blocks are laid out by hand, in this order; parity 0 or 1: the block must start on an even (left) or odd (right) page. tail_pages: pages after the last segment, absent from the measure (indices).",
   "first_page": 1,
   "fixed_markers": [
     "F:OR:",
@@ -17,8 +17,8 @@
     },
     {
       "name": "lrs20_psalterium_ordinarium",
-      "pages": 18,
-      "parity": 0
+      "pages": 17,
+      "parity": 1
     }
   ],
   "tail_pages": 11

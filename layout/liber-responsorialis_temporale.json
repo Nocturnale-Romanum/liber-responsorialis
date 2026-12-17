@@ -1,10 +1,27 @@
 {
-  "comment": "Page layout of the LRT. Fixed blocks are laid out by hand, in this order; parity 0 means the block must start on a left (even) page.",
+  "comment": "Page layout of the LRT. Fixed blocks are laid out by hand, in this order; parity 0 or 1: the block must start on an even (left) or odd (right) page.",
   "first_page": 1,
-  "fixed_markers": ["F:TC", "S:E2N3R2", "S:ORGP", "S:ORAL2", "S:ORTD", "S:ORBD"],
+  "fixed_markers": [
+    "F:TC",
+    "S:E2N3R2",
+    "S:ORGP",
+    "S:ORAL2",
+    "S:ORTD",
+    "S:ORBD"
+  ],
   "fixed_runs": [
-    {"name": "lrt01_prolegomena", "pages": 9},
-    {"name": "lrt20_psalterium_ordinarium", "pages": 18, "parity": 0},
-    {"name": "indices", "pages": 7}
+    {
+      "name": "lrt01_prolegomena",
+      "pages": 9
+    },
+    {
+      "name": "lrt20_psalterium_ordinarium",
+      "pages": 17,
+      "parity": 1
+    },
+    {
+      "name": "indices",
+      "pages": 7
+    }
   ]
 }

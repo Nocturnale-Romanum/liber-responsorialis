@@ -362,7 +362,8 @@ end
 \newcommand{\tptresrubric}{\rubric{Tempore Paschali tres Psalmi sub hac Antiphona dicuntur.}}
 
 %% Macro to print a rubric when a nocturn title is at the bottom of a page.
-\newcommand{\utinfrarubric}{{\centering\rubric{Ut infra.}\par}}
+%% printed automatically under a nocturn title that ends a page (layout/plan.py)
+\newcommand{\utinfrarubric}{{\centering\leavevmode\rubric{Ut infra.}\par}}
 
 %% Macros to print various rubrics related to commons
 \newcommand{\respdetemp}{Responsoria de Tempore.}
@@ -563,6 +564,7 @@ end
 \newcommand{\nocturn}[1]{
   \lrmark{N}{\lrcurrentfeast:#1}
   \intermediatetitle{In \Rnum{#1} Nocturno}
+  \directlua{lrlayout.afternocturn()}
 }
 
 %% command to wrap printindex and set the headers for indices
