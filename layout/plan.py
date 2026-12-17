@@ -44,7 +44,8 @@ def is_feria(feast):
 
 # a title may end a page only above room for an illustration
 ILLUSTRATION = round(40 / 25.4 * 72.27 * 65536)
-MAXPITCH = 80 * 65536  # maximal distance between the baselines of two aerated staves
+MAXPITCH = 80 * 65536
+TITLEROOM = round(10 / 25.4 * 72.27 * 65536)  # aeration above a title  # maximal distance between the baselines of two aerated staves
 
 AWFUL, INF_BAD, DEPLORABLE, EJECT = 0x3FFFFFFF, 10000, 100000, -10000
 
@@ -192,13 +193,18 @@ STAFF = 30 * 65536  # a box taller than this is a line of score
 
 
 def staff_gaps(nodes, start, end, maxpitch):
-    """Intervals between consecutive lines of score: (index of the glue that
-    takes the aeration, room left below the maximal pitch between baselines)."""
+    """Intervals that take the aeration: (index of the glue, room). Between
+    consecutive lines of score, the room left below the maximal pitch between
+    baselines; above a feast or nocturn title, TITLEROOM."""
     gaps = []
-    prev, between, glue = None, 0, None
+    prev, between, glue, seen = None, 0, None, False
     for i in range(start, end):
         x = nodes[i]
+        if x[0] == 'M' and x[1][0] in 'FN' and seen and glue is not None:
+            gaps.append((glue, TITLEROOM))
+            glue = None
         if x[0] == 'B':
+            seen = True
             if prev is not None and glue is not None and x[1] > STAFF and prev[1] > STAFF:
                 gaps.append((glue, max(maxpitch - (prev[2] + between + x[1]), 0)))
             prev, between, glue = x, 0, None
@@ -305,6 +311,31 @@ def orphan_title(seg, start, end):
     return False
 
 
+def detached_rubric(seg, end, nxt):
+    """True if the break separates a score from its \\velalius rubric (V
+    marker), which must stay attached to it."""
+    nodes = seg.nodes
+    last = next((i for i in range(end - 1, -1, -1) if nodes[i][0] == 'B'), -1)
+    first = next((i for i in range(nxt, len(nodes)) if nodes[i][0] == 'B'), len(nodes))
+    return any(nodes[i][0] == 'M' and nodes[i][1].startswith('V:') for i in range(last + 1, first))
+
+
+def detached_lead_in(seg, end, nxt):
+    """True if the next page opens with the first line of a piece and this
+    page ends with a rubric (R marker) introducing it."""
+    nodes = seg.nodes
+    first = next((i for i in range(nxt, len(nodes)) if nodes[i][0] == 'B'), None)
+    if first is None or seg.piece_of.get(first, (None, -1))[1] != 0:
+        return False
+    for i in range(first - 1, -1, -1):
+        x = nodes[i]
+        if x[0] == 'B' and x[1] > STAFF:
+            return False
+        if x[0] == 'M' and x[1].startswith('R:'):
+            return any(nodes[j][0] == 'B' for j in range(i, end))
+    return False
+
+
 def page_cost(geo, natural, room):
     """Blank space left at the bottom once the staves are aerated."""
     white = max(geo.vsize - natural - room, 0)
@@ -361,7 +392,11 @@ def plan_segment(seg, geo, first_page, end_parity=None):
         for e, nx, nt, gp, forced, nlo in options:
             if nx <= s:
                 continue
-            if orphan_title(seg, s, e) and geo.vsize - nt - gp < ILLUSTRATION:
+            if orphan_title(seg, s, e) and (geo.vsize - nt - gp < ILLUSTRATION
+                                            or not any(nodes[j][0] == 'B' and nodes[j][1] > STAFF
+                                                       for j in range(s, e))):
+                continue
+            if detached_rubric(seg, e, nx) or detached_lead_in(seg, e, nx):
                 continue
             c = COSTS['page'] + page_cost(geo, nt, gp)
             tc, _ = turn_cost(seg, e, nx, turned=(par == 1))

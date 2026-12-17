@@ -26,7 +26,7 @@ choisit les sauts de page, et un filtre Lua aère les pages incomplètes.
   est lourdement pénalisée, une première ligne seule en bas de page légèrement ;
   dans les féries (code de fête contenant F2 à F7, sauf Q6F5, Q6F6, Q6F7, H1F5,
   H2F6 et les fêtes de rang 1), chaque tourne coûte un cran de moins ;
-- chaque page (`--page-cost`, à régler pour tenir sous 550 pages : 35 pour le LRT, 40 pour le LRS) ;
+- chaque page (`--page-cost`, à régler pour tenir sous 550 pages : 35 pour le LRT, 80 pour le LRS) ;
 - le blanc laissé en bas de page une fois l'aération plafonnée épuisée.
 
 Un titre ne reste jamais seul en bas de page, sauf s'il reste au moins 4 cm de

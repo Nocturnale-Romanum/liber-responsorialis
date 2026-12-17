@@ -325,7 +325,8 @@ end
 	{\versiculus{#1 \rubric{(T.P.} Allelúia.\rubric{)}}{#2 \rubric{(T.P.} Allelúia.\rubric{)}}}
 
 %% Macro to print rubrics
-\newcommand{\rubric}[1]{\textcolor{gregoriocolor}{\emph{#1}}}
+%% a rubric that opens a paragraph gets a marker: it stays with the piece that follows (layout/plan.py)
+\newcommand{\rubric}[1]{\ifvmode\lrmark{R}{}\fi\textcolor{gregoriocolor}{\emph{#1}}}
 
 %% Macro to print the name of a score in normal characters inside a \rubric
 \newcommand{\normaltext}[1]{{\normalfont\normalcolor #1}}
@@ -352,7 +353,7 @@ end
 	{\rubric{Tria Responsoria ut in \Rnum{#1} Nocturno Dominicæ præcedentis, pag.\ \pageref{M-#2}.}\par}
 
 %% Macro to point from a piece to its alternative melody in the appendix (Carmina nova)
-\newcommand{\velalius}[1]{\rubric{Vel alius tonus ex Carminibus novis, pag.\ \pageref{M-#1}.}\par}
+\newcommand{\velalius}[1]{\lrmark{V}{#1}\leavevmode\rubric{Vel alius tonus ex Carminibus novis, pag.\ \pageref{M-#1}.}\par}
 
 %% Macro to print the common rubric that signals the Te Deum
 \newcommand{\tedeumrubric}{\rubric{Lectione ultima peracta Hymnus \normaltext{Te Deum} cantatur.}}
