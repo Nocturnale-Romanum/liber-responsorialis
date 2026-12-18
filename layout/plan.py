@@ -23,6 +23,7 @@ COSTS = {
     'isolated_bottom_turn': 2,    # first line of a piece alone at the bottom of a turned page
     'isolated_top_turn': 30,      # last line of a piece alone at the top of a page after a turn
     'isolated_top_facing': 1,     # same, on a facing page
+    'shrink_per_pt': 0.1,         # interline glue shrunk to fit the page (mild)
     'white_per_pt': 0.001,        # blank space left at the bottom once the aeration is spent
     'page': 8,                    # every page (Lagrange multiplier on the page count)
 }
@@ -45,7 +46,7 @@ def is_feria(feast):
 # a title may end a page only above room for an illustration
 ILLUSTRATION = round(40 / 25.4 * 72.27 * 65536)
 MAXPITCH = 80 * 65536
-TITLEROOM = round(10 / 25.4 * 72.27 * 65536)  # aeration above a title  # maximal distance between the baselines of two aerated staves
+TITLEROOM = round(10 / 25.4 * 72.27 * 65536)  # aeration around a score, above a title  # maximal distance between the baselines of two aerated staves
 
 AWFUL, INF_BAD, DEPLORABLE, EJECT = 0x3FFFFFFF, 10000, 100000, -10000
 
@@ -195,24 +196,27 @@ STAFF = 30 * 65536  # a box taller than this is a line of score
 def staff_gaps(nodes, start, end, maxpitch):
     """Intervals that take the aeration: (index of the glue, room). Between
     consecutive lines of score, the room left below the maximal pitch between
-    baselines; above a feast or nocturn title, TITLEROOM."""
-    gaps = []
-    prev, between, glue, seen = None, 0, None, False
+    baselines; between a line of score and another box (rubric, title), and
+    above a feast or nocturn title, TITLEROOM."""
+    gaps = {}
+    prev, between, glue, title = None, 0, None, False
     for i in range(start, end):
         x = nodes[i]
-        if x[0] == 'M' and x[1][0] in 'FN' and seen and glue is not None:
-            gaps.append((glue, TITLEROOM))
-            glue = None
-        if x[0] == 'B':
-            seen = True
-            if prev is not None and glue is not None and x[1] > STAFF and prev[1] > STAFF:
-                gaps.append((glue, max(maxpitch - (prev[2] + between + x[1]), 0)))
-            prev, between, glue = x, 0, None
+        if x[0] == 'M' and x[1][0] in 'FN':
+            title = True
+        elif x[0] == 'B':
+            if prev is not None and glue is not None:
+                staff, pstaff = x[1] > STAFF, prev[1] > STAFF
+                if staff and pstaff:
+                    gaps[glue] = max(maxpitch - (prev[2] + between + x[1]), 0)
+                elif staff or pstaff or title:
+                    gaps[glue] = TITLEROOM
+            prev, between, glue, title = x, 0, None, False
         elif x[0] in 'GK':
             between += x[1]
             if x[0] == 'G' and x[3] == 0:
                 glue = i
-    return gaps
+    return list(gaps.items())
 
 
 def aeration_room(nodes, start, end, maxpitch):
@@ -337,9 +341,11 @@ def detached_lead_in(seg, end, nxt):
 
 
 def page_cost(geo, natural, room):
-    """Blank space left at the bottom once the staves are aerated."""
+    """Blank space left at the bottom once the staves are aerated, and
+    interline space shrunk to fit the page."""
     white = max(geo.vsize - natural - room, 0)
-    return white / 65536 * COSTS['white_per_pt']
+    shrunk = max(natural - geo.vsize, 0)
+    return (white * COSTS['white_per_pt'] + shrunk * COSTS['shrink_per_pt']) / 65536
 
 
 def plan_segment(seg, geo, first_page, end_parity=None):

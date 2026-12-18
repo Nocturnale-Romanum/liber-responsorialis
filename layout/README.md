@@ -54,7 +54,7 @@ des lignes de gregorio viennent du `.gaux`. Le script :
    En mode mesure, les renvois lisent `lrt-measure-refs.aux`, écrit par
    `refs.py` avec les pages prévues. Les rubriques dont les lignes ont changé
    d'un tour à l'autre sont listées dans `lrt-measure.refchanges` ;
-4. reporte les pages prévues dans le `.aux` du volume, compile deux fois et
+4. reporte les pages prévues dans le `.aux` du volume, compile trois fois et
    affiche le rapport (`report.py … -v` pour le détail des tournes).
 
 À refaire après toute modification des partitions ou du texte.

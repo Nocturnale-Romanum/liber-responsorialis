@@ -1,5 +1,5 @@
 #!/bin/sh
-# Lay out and compile a volume: measure, plan, compile twice, report.
+# Lay out and compile a volume: measure, plan, compile three times, report.
 # The page numbers of references (\respref...) change the length of some
 # rubrics: the measure is repeated with the page numbers of the planned
 # layout until they no longer change, and the rubrics whose lines changed
@@ -44,6 +44,7 @@ done
 # the first pass already reads the planned page numbers
 python3 layout/refs.py write "$job.aux" "$measure.lrpages" "$job.aux.new"
 mv -f "$job.aux.new" "$job.aux"
+lualatex -interaction=nonstopmode "$job" > /dev/null || true
 lualatex -interaction=nonstopmode "$job" > /dev/null || true
 lualatex -interaction=nonstopmode "$job" > /dev/null || true
 python3 layout/report.py "$job.lrdump"
