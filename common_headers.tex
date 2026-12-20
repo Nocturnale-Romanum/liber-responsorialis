@@ -201,6 +201,28 @@ function delete_newline ( s )
 end
 \end{luacode*}
 
+%% size of the initial of the next \gscore: none, normal, large or double.
+%% reset to normal at the end of each \gscore.
+\newcommand{\nextscoreinitialsize}{normal}
+\newcommand{\nextscoreinitial}[1]{\renewcommand{\nextscoreinitialsize}{#1}}
+%% sets initial lines and initial font according to \nextscoreinitialsize
+\newcommand{\applynextscoreinitial}{%
+  \ifthenelse{\equal{\nextscoreinitialsize}{none}}{\gresetinitiallines{0}}{}%
+  \ifthenelse{\equal{\nextscoreinitialsize}{normal}}{\gresetinitiallines{1}}{}%
+  \ifthenelse{\equal{\nextscoreinitialsize}{large}}{%
+    \gresetinitiallines{1}%
+    \grechangedim{annotationraise}{\largeannraise}{scalable}%
+    \grechangestyle{initial}{\fontspec[Path=./, Extension=.ttf]{DescleeFlora}\fontsize{\largeinitialsize}{\largeinitialsize}\selectfont}%
+  }{}%
+  \ifthenelse{\equal{\nextscoreinitialsize}{double}}{%
+    \gresetinitiallines{2}%
+    \grechangedim{annotationraise}{\doubleannraise}{scalable}%
+    %% no page break between the two lines of the initial
+    \grechangecount{clubpenalty}{10000}%
+    \grechangestyle{initial}{\fontspec[Path=./, Extension=.ttf]{SolesmesCaps}\fontsize{\doubleinitialsize}{\doubleinitialsize}\selectfont}%
+  }{}%
+}
+
 %% outputs a score with label, indexing, and annotations. no initials if [n] is passed
 \makeatletter
 \newcommand{\gscore}[5][y]{
@@ -235,15 +257,20 @@ end
 	  \index[#3]{#5}
 	}
   }
-  %% if optional arg #1 has been passed as 'n', set no initial
-  \ifx n#1\gresetinitiallines{0}\fi
+  %% if optional arg #1 has been passed as 'n', set no initial;
+  %% otherwise, the initial follows \nextscoreinitialsize
+  \ifx n#1\gresetinitiallines{0}\else\applynextscoreinitial\fi
   %% the use of a directory called "gabc" is linked
   %% to the management of gabc files by the website: do not change 
   %% without also changing the website static files structure
   \gregorioscore{\subfix{nocturnale-romanum/gabc/#2}}
   \lrmark{E}{#2}
-  %% if optional arg #1 has been passed as 'n', unset no initial
-  \ifx n#1\gresetinitiallines{1}\fi
+  %% back to the default initial for the next score
+  \gresetinitiallines{1}
+  \initialsize{\defaultinitialsize}
+  \grechangedim{annotationraise}{\annraise}{scalable}
+  \grechangecount{clubpenalty}{0}
+  \nextscoreinitial{normal}
   \vspace{1mm}
 }
 \makeatother
@@ -273,6 +300,13 @@ end
 %% default initial size is 32 points
 \newcommand{\defaultinitialsize}{28}
 \initialsize{\defaultinitialsize}
+%% sizes of the large (Descleé Flora) and double (Solesmes Caps) initials:
+%% the top of the initial is aligned with the top line of the first staff
+\newcommand{\largeinitialsize}{49.25}
+\newcommand{\doubleinitialsize}{143.6}
+%% annotations raised above these initials
+\newcommand{\largeannraise}{4.6mm}
+\newcommand{\doubleannraise}{4.6mm}
 
 %% spacing before and after initials to kern the Zallman Caps.
 %% this should be changed if we move away from Zallman Caps.
