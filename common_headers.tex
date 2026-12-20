@@ -163,7 +163,7 @@ headsep=3mm,
 \newcommand{\indexnamebuffer}{}
 \newcommand{\piecenamebuffer}{}
 \newcommand{\modeannotation}[1]{
-  \greannotation{\hspace{\defaultannotationshift}#1}
+  \greannotation{\hspace{\defaultannotationshift}\hspace{\nextscoreannshift}\hspace{\nextscoreannshift}#1}
   \ifblank{\piecenamebuffer}{}{% if the indexed name of the piece is not given, no indexation effort is made
     \ifthenelse{\equal{R}{\indexnamebuffer}}{%
       \index[\indexnamebuffer]{\piecenamebuffer{}@#1 & \piecenamebuffer}
@@ -202,19 +202,40 @@ end
 \end{luacode*}
 
 %% size of the initial of the next \gscore: none, normal, large or double,
-%% with an optional stylistic set of the large or double initial font,
-%% e.g. \nextscoreinitial[4]{double}.
-%% reset to normal, without stylistic set, at the end of each \gscore.
+%% with optional keys for the large or double initial:
+%%   set      : stylistic set of the initial font (a bare number is a shortcut for set)
+%%   scale    : factor applied to \largeinitialsize or \doubleinitialsize
+%%   annshift : horizontal shift of the annotation, to the right if positive
+%% e.g. \nextscoreinitial[set=1, scale=1.06, annshift=2mm]{double}, or \nextscoreinitial[4]{double}.
+%% everything is reset at the end of each \gscore.
 \newcommand{\nextscoreinitialsize}{normal}
 \newcommand{\nextscoreinitialset}{}
-\newcommand{\nextscoreinitial}[2][]{%
-  \renewcommand{\nextscoreinitialset}{#1}%
-  \renewcommand{\nextscoreinitialsize}{#2}%
-}
-%% selects the initial font #1 at size #2, with the stylistic set \nextscoreinitialset if any
+\newcommand{\nextscoreinitialscale}{1}
+\newcommand{\nextscoreannshift}{0mm}
+\ExplSyntaxOn
+\keys_define:nn { nextscoreinitial }
+  {
+    set      .code:n = \renewcommand{\nextscoreinitialset}{#1} ,
+    scale    .code:n = \renewcommand{\nextscoreinitialscale}{#1} ,
+    annshift .code:n = \renewcommand{\nextscoreannshift}{#1} ,
+  }
+\NewDocumentCommand{\nextscoreinitial}{ O{} m }
+  {
+    \renewcommand{\nextscoreinitialset}{}
+    \renewcommand{\nextscoreinitialscale}{1}
+    \renewcommand{\nextscoreannshift}{0mm}
+    \regex_match:nnTF { \A \s* \d+ \s* \Z } {#1}
+      { \renewcommand{\nextscoreinitialset}{#1} }
+      { \keys_set:nn { nextscoreinitial } {#1} }
+    \renewcommand{\nextscoreinitialsize}{#2}
+  }
+\ExplSyntaxOff
+%% selects the initial font #1 at size #2 times \nextscoreinitialscale,
+%% with the stylistic set \nextscoreinitialset if any
 \newcommand{\initialfont}[2]{%
   \edef\initialfontoptions{Path=./, Extension=.ttf\ifx\nextscoreinitialset\empty\else, StylisticSet=\nextscoreinitialset\fi}%
-  \expandafter\fontspec\expandafter[\initialfontoptions]{#1}\fontsize{#2}{#2}\selectfont%
+  \edef\initialfontsize{\fpevalc{\nextscoreinitialscale * #2}}%
+  \expandafter\fontspec\expandafter[\initialfontoptions]{#1}\fontsize{\initialfontsize}{\initialfontsize}\selectfont%
 }
 %% sets initial lines and initial font according to \nextscoreinitialsize
 \newcommand{\applynextscoreinitial}{%
@@ -253,7 +274,9 @@ end
   %% we add the office part, and number of that ant. or resp. in the current office, if applicable
   %% todo : the negative hspace is here because somehow the initial and annotation (first line only) are misaligned by 1mm _with this initial font size_.
   %% this should probably be fixed in a more elegant way.
-  \greannotation[c]{\hspace{-1.4mm}\hspace{\defaultannotationshift}\officepartannotation{#3}#4}
+  %% the annotation is centered: the shift is applied twice to move it by \nextscoreannshift
+  %% (the same shift is applied to the mode annotation, see \modeannotation)
+  \greannotation[c]{\hspace{-1.4mm}\hspace{\defaultannotationshift}\hspace{\nextscoreannshift}\hspace{\nextscoreannshift}\officepartannotation{#3}#4}
   %% if #5 (indexed name) is blank, nothing is indexed.
   %% this is for pieces that are repetitions of another piece (antiphons after psalms)
   \ifblank{#5}{
