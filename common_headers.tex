@@ -58,6 +58,32 @@
 \directlua{dofile('layout/lrlayout.lua')}
 \newcommand{\lrmark}[2]{\par\directlua{lrlayout.mark("#1", "\luaescapestring{#2}")}}
 \newcommand{\lrcurrentfeast}{}
+%% Illustrations chosen by layout/plan.py (layout/<jobname>.illus), taken from
+%% \lrillustrationdir; a missing image is drawn as a frame bearing its name.
+%% \lrillustration{file}{height}{fraction of the line width} goes before a marker:
+%% 6pt, a box of that height, 6pt, and the line that follows keeps the interline
+%% glue it had in the measure. \lrfullpage{file}{fraction} takes a page of its own.
+%% The I marker inside the box tells the dump (and layout/report.py) it is an illustration.
+\usepackage{graphicx}
+\newcommand{\lrillustrationdir}{illustrations/}
+\newdimen\lrillustrationdepth
+\newcommand{\lrillustrationbox}[3]{%
+  \IfFileExists{\lrillustrationdir#1}%
+    {\includegraphics[width=#3\linewidth,height=#2,keepaspectratio]{\lrillustrationdir#1}}%
+    {\fbox{\vbox to \dimexpr#2-2\fboxsep-2\fboxrule\relax{%
+      \hsize=\dimexpr#3\linewidth-2\fboxsep-2\fboxrule\relax
+      \vss\centering\ttfamily\footnotesize\detokenize{#1}\par\vss}}}}
+\newcommand{\lrillustration}[3]{%
+  \par\lrillustrationdepth=\prevdepth
+  \nointerlineskip\vskip6pt
+  \vbox to #2{\directlua{lrlayout.put('I')}\vss\hbox to\linewidth{\hss\lrillustrationbox{#1}{#2}{#3}\hss}\vss}%
+  \vskip6pt
+  \prevdepth=\lrillustrationdepth}
+\newcommand{\lrfullpage}[2]{%
+  \newpage\thispagestyle{empty}%
+  \vbox to\textheight{\directlua{lrlayout.put('I')}\vss\hbox to\linewidth{\hss\lrillustrationbox{#1}{\textheight}{#2}\hss}\vss}%
+  \newpage}
+\newcommand{\lrchapterend}{\par\directlua{lrlayout.chapterend()}}
 
 %%%%%%%%%%%%%%% HYPHENATION AND TYPOGRAPHICAL CONVENTIONS %%%%%%%%%%%%%%
 
@@ -671,5 +697,6 @@ end
 \usepackage{subfiles}
 
 %% When we start a new subfile (new chapter), 
-%% we start on a new page (with blank filling on the previous page) and create a corresponding label.
-\newcommand{\customsubfile}[1]{\newpage\label{#1}\thispagestyle{empty}\subfile{#1}}
+%% we start on a new page (with blank filling on the previous page) and create a corresponding label;
+%% at its end, the illustration planned there, if any.
+\newcommand{\customsubfile}[1]{\newpage\label{#1}\thispagestyle{empty}\subfile{#1}\lrchapterend}

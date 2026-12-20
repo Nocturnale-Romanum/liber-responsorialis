@@ -29,6 +29,32 @@ choisit les sauts de page, et un filtre Lua aère les pages incomplètes.
 - chaque page (`--page-cost`, à régler pour tenir sous 550 pages : 35 pour le LRT, 80 pour le LRS) ;
 - le blanc laissé en bas de page une fois l'aération plafonnée épuisée.
 
+## Illustrations
+
+`layout/illustrations.csv` décrit la banque d'illustrations : fichier, hauteur
+(en % du bloc de texte ; 100 = une page à elle seule), largeur (pleine, ou
+demi-largeur centrée), jours principaux et autres jours compatibles (codes de
+fête ; `*` = n'importe quelle fête, `END` = fin de l'ouvrage ou d'une partie
+majeure, `PSAL` et `OR` = à côté du bloc fixe du psautier, voir `days` et
+`part_ends` dans la configuration). Aucune n'est obligatoire : `plan.py` en
+place une là où elle améliore la mise en page, avec un bonus minime
+proportionnel à sa hauteur (`illustration_per_pt`), qui la préfère à un blanc
+à coût égal. Une page pleine paie le coût d'une page.
+
+- Emplacements : avant le titre d'une fête (pour cette fête ou pour la
+  précédente, après son dernier répons), avant un titre de nocturne ou un
+  répons de la fête (pas entre une rubrique et la pièce qu'elle introduit), à
+  la fin d'un chapitre ; une page pleine, entre deux pages.
+- Jamais deux illustrations sans un répons entre elles ; au plus une par page.
+- Une image ne sert qu'une fois par volume : quand la banque ne suffit pas,
+  les images disputées deviennent plus chères, et le volume est replanifié.
+- Le titre suivi d'une illustration sur la même page n'est pas un titre seul.
+
+`plan.py` écrit `layout/<jobname>.illus` (marqueur, fichier, hauteur, largeur,
+page prévue). À la compilation, `\lrillustration` (ou `\lrfullpage`) prend
+l'image dans `\lrillustrationdir` (`illustrations/`) ; une image absente est
+remplacée par un cadre de même taille portant son nom.
+
 Un titre ne reste jamais seul en bas de page, sauf s'il reste au moins 4 cm de
 blanc en dessous (place pour une illustration). Les blocs mis en page à la main
 (prolégomènes, `lr20`, index) sont décrits dans `layout/<jobname>.json` avec
@@ -48,7 +74,7 @@ des lignes de gregorio viennent du `.gaux`. Le script :
    remplit, elle est coupée juste avant une pièce, là où rien n'est perdu, et
    `plan.py` recolle les morceaux) ;
 2. planifie (`plan.py`), et note la page prévue de chaque marqueur
-   (`lrt-measure.lrpages`) ;
+   (`lrt-measure.lrpages`), et les illustrations (`layout/<jobname>.illus`) ;
 3. recommence la mesure tant que les numéros de page des renvois changent : une
    rubrique « pag. 99 » peut tenir sur une ligne et « pag. 353 » en prendre deux.
    En mode mesure, les renvois lisent `lrt-measure-refs.aux`, écrit par

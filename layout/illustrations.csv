@@ -1,0 +1,182 @@
+# Illustrations available to layout/plan.py.
+# file; height (% of the text block; 100 = a page of its own); width (full or half, centred);
+# main days; other compatible days (feast codes, space-separated; * = any feast,
+# END = end of the book or of a major part, PSAL and OR = next to the fixed psalter block)
+Chant/Deus_canticum_novum.png;34;full;PSAL F1 F2 F3 F4 F5 F6 F7;H4F1
+Chant/Divina_psalmodia.png;33;full;OR PSAL;F1 F2 F3 F4 F5 F6 F7
+Communs/Apotres.png;100;full;APEX Q6F5;APTP H1F5
+Communs/Apotres2.png;32;full;APEX APTP;0118 0222 0224 P7F1
+Communs/Confesseurs.png;30;full;COPO CONP;CODO COAB H2F6
+Communs/Dedicace.png;100;full;CDED 1109;1118 H2F6 H3F7
+Communs/Dedicace2.png;43;full;CDED 1109;1118 H2F6 H3F7
+Communs/Defunts.png;32;full;1102 ODEF;
+Communs/Femmes.png;32;full;MU;0121 0430 0529 0722 1008 1015 1119
+Communs/Martyrs_instruments.png;32;full;PMEX UMEX MRTP;
+Communs/Vierges.png;44;full;MU 1121;CBMV
+Communs/Vierges2.png;100;full;MU 0815;0814 0818 CBMV
+Communs/Vierges3.png;43;full;MU 0815;0814 0818 CBMV
+Ecriture/Actes/Actes_imposition_mains.png;32;full;P1F2 P1F3 P1F4 P1F5 P1F6 P1F7;1226 0611
+Ecriture/Episodes_Evangile/Euntes_in_mundum.png;32;full;P5F5 APEX;P6F1 APTP 1203
+Ecriture/Episodes_Evangile/Fiancailles.png;100;full;P2F4 0319;1224 E1F1
+Ecriture/Episodes_Evangile/Fiancailles2.png;44;full;P2F4 0319;1224 E1F1
+Ecriture/Episodes_Evangile/Guerisons_enfants.png;44;full;E2F1 5GF5 11H1F1;1102 ODEF
+Ecriture/Episodes_Evangile/Laissez_venir_a_moi.png;42;full;0827 0131;0515
+Ecriture/Episodes_Evangile/Madeleine_pieds_Jesus.png;43;full;0722;Q5F5 09H3F6
+Ecriture/Episodes_Evangile/Pasteur.png;100;full;P2F1 0629;0118 0222 COPO
+Ecriture/Episodes_Evangile/Pasteur2.png;43;full;P2F1 0629;0118 0222 COPO
+Ecriture/Episodes_Evangile/Recouvrement.png;100;full;E1F1;E1F1B
+Ecriture/Episodes_Evangile/Recouvrement2.png;44;full;E1F1;E1F1B
+Ecriture/Genese/Noe.png;29;full;6GF1;6GF2 6GF3 6GF4 6GF5 6GF6 6GF7
+Ecriture/Job/Job.png;44;full;09H1F1;09H1F2 09H1F3 09H1F4 09H1F5 09H1F6 09H1F7 ODEF
+Ecriture/Prophetes_et_Apocalypse/Agneau.png;32;full;P3F1;P3F2 P3F3 P3F4 P3F5 P3F6 P3F7 1101 1228
+Ecriture/Prophetes_et_Apocalypse/Christ_Roi.png;100;full;10H5F1;A1F1 11H1F1 1102
+Ecriture/Prophetes_et_Apocalypse/Dominus Deus exercituum.png;33;full;A1F1;A1F2 A1F3 A1F4 A1F5 A1F6 A1F7 H1F1
+Ecriture/Prophetes_et_Apocalypse/Hierarchie_Celeste.png;35;full;0929 0508;1002 0324 1024
+Ecriture/Prophetes_et_Apocalypse/Vierge_apocalypse.png;32;full;0815 1208;1215 0531b
+Ecriture/Rois/David1.png;100;full;PSAL F1 F2 F3 F4 F5 F6 F7;H4F1
+Ecriture/Rois/David2.png;100;full;PSAL OR;F1 F2 F3 F4 F5 F6 F7 H4F1
+Ecriture/Rois/Jesse.png;100;full;A4F1 0908;1208 1224 1225 0816
+Ecriture/Rois/Salomon_Abner.png;44;full;A1F1 10H5F1 H1F2 H1F3 H1F4 H3F7 H4F1 H4F2 H4F3 H4F4 H4F5 H4F6 H4F7;11H1F1 1102 ODEF
+Ecriture/Rois/Samuel.png;32;full;H1F2 H1F3 H1F4;H4F1
+Ecriture/Sagesse/Sagesse.png;28;full;08H1F1;08H1F2 08H1F3 08H1F4 08H1F5 08H1F6 08H1F7 CDED 1109 CODO
+Eucharistie/Cene.png;100;full;Q6F5 H1F5;
+Eucharistie/Cene2.png;32;full;Q6F5 H1F5;
+Eucharistie/Cene3.png;43;full;Q6F5 H1F5;
+Eucharistie/Ecce_Panis.png;43;full;H1F5;Q6F5
+Eucharistie/Ecce_panis_angelorum.png;32;full;H1F5;Q6F5
+Eucharistie/Precieux_Sang.png;27;full;0701;Q6F6 H2F6
+Eucharistie/Precieux_Sang2.png;32;full;0701;Q6F6 H2F6
+Eucharistie/Procession.png;100;full;H1F5;
+Sacrements/Confirmation.png;32;full;P7F1;P7F2 P7F3 P7F4 P7F5 P7F6 P7F7
+Sacrements/Sacrements.png;100;full;H1F5;Q6F7 0701
+Sainte_Vierge/Assomption.png;100;full;0815;0814 0818
+Sainte_Vierge/Coeur_immacule.png;100;full;0822;CSMS
+Sainte_Vierge/Couronnement_Marie.png;43;full;0815 0531b;0818 1007
+Sainte_Vierge/Mediatrice.png;44;full;1208;1209 1210 1212 1214 1215 0211
+Sainte_Vierge/Regina_Saba.png;100;full;0106;0105 E0B 0113
+Sainte_Vierge/Reine.png;32;full;0531b;0815 CBMV
+Sanctoral/Annonciation/Annonciation.png;100;full;0325;A3F4 0324 CBMV
+Sanctoral/Annonciation/Annonciation2.png;43;full;0325;A3F4 0324 CBMV
+Sanctoral/Annonciation/Et Verbum caro.png;32;full;0325;A3F4 0324 1225
+Sanctoral/Conversion_saint_Paul.png;32;full;0125;0630
+Sanctoral/Invention_Sainte_Croix.png;32;full;0503;0914
+Sanctoral/Multiplication_pains.png;100;full;Q4F1;H1F5
+Sanctoral/ND_Douleurs.png;23;full;Q5F6b 0915;
+Sanctoral/ND_Douleurs2.png;24;full;Q5F6b 0915;
+Sanctoral/Nativite_SJB.png;43;full;0624;0623 0627
+Sanctoral/Nativite_SJB2.png;100;full;0624;0623 0627
+Sanctoral/Nativite_Sainte_Vierge.png;41;full;0908;0726
+Sanctoral/Purification/Prophetesse_Anne.png;100;full;0702 0202;A3F6
+Sanctoral/Purification/Prophetesse_Anne_magnificat.png;43;full;0702 0202;A3F6
+Sanctoral/Purification/Simeon.png;100;full;0202;N1F1
+Sanctoral/Purification/Simeon2.png;43;full;0202;N1F1
+Sanctoral/Saint_Andre.png;22;full;1130;
+Sanctoral/Saint_Barthelemy.png;21;full;0824;
+Sanctoral/Saint_Etienne.png;22;full;1226;0102 0803
+Sanctoral/Saint_Jacques.png;23;full;0725;0724
+Sanctoral/Saint_Jean.png;21;full;1227;0103 0506 EVEX
+Sanctoral/Saint_Joachim.png;22;full;0816;
+Sanctoral/Saint_Joseph.png;100;full;0319;P2F4 0501b
+Sanctoral/Saint_Joseph_Patronage.png;32;full;P2F4;0319
+Sanctoral/Saint_Joseph_mort.png;42;full;0319;P2F4
+Sanctoral/Saint_Laurent.png;23;full;0810;
+Sanctoral/Saint_Louis.png;22;full;0825;
+Sanctoral/Saint_Luc.png;23;full;1018;EVEX
+Sanctoral/Saint_Marc.png;23;full;0425;EVEX
+Sanctoral/Saint_Matthias.png;23;full;0224;0224b
+Sanctoral/Saint_Matthias2.png;33;full;0224;0224b
+Sanctoral/Saint_Matthieu.png;22;full;0921;EVEX
+Sanctoral/Saint_Philippe_Neri.png;22;full;0526;
+Sanctoral/Saint_Pierre.png;23;full;0629 0118 0222 0801;0704 0706 1118
+Sanctoral/Saint_Rosaire.png;32;full;1007;
+Sanctoral/Saint_Thomas.png;23;full;1221;
+Sanctoral/Sainte_Anne.png;22;full;0726;
+Sanctoral/Sainte_Madeleine_horiz.png;45;full;0722;
+Sanctoral/Sainte_Madeleine_vert.png;100;full;0722;
+Sanctoral/Saints_Innocents.png;32;full;1228;0104
+Sanctoral/Saints_Philippe_Jacques.png;23;full;0501;
+Sanctoral/Saints_Pierre_Paul.png;22;full;0629;0704 0706 1118
+Sanctoral/Saints_Simon_Jude.png;22;full;1028;1027
+Sanctoral/Toussaint/Toussaint.png;100;full;1101;1031 1103 1105 1106
+Sanctoral/Toussaint/Toussaint1.png;43;full;1101;1031 1103 1105 1106
+Sanctoral/Toussaint/Toussaint2.png;33;full;1101;1031 1103 1105 1106
+Sanctoral/Transfiguration.png;100;full;0806;Q2F1 Q1F7
+Sanctoral/Transfiguration2.png;42;full;0806;Q2F1 Q1F7
+Separateurs_Petits/Agneau.png;12;half;P0F1 H1F5;P3F1 Q6F5
+Separateurs_Petits/Ange.png;17;half;0929 1002;0508 0324 1024
+Separateurs_Petits/Ange2.png;13;half;0929 1002;0508 1225
+Separateurs_Petits/Ave.png;17;half;0325 CBMV;CSMS OPBM 1007 0912
+Separateurs_Petits/ChiRho.png;13;half;10H5F1 N2;P0F1 E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1
+Separateurs_Petits/ChiRho1.png;9;half;10H5F1 N2;P0F1 E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1
+Separateurs_Petits/ChiRho3.png;9;half;10H5F1 N2;P0F1 E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1
+Separateurs_Petits/Coeur_immacule.png;13;half;0822;CSMS CBMV
+Separateurs_Petits/Coeurs_unis.png;35;half;H2F6 0822;
+Separateurs_Petits/Coeurs_unis2.png;17;half;H2F6 0822;
+Separateurs_Petits/Croix.png;28;half;0503 0914 Q6F6;Q1F1 Q5F1
+Separateurs_Petits/Croix2.png;12;half;0503 0914 Q6F6;Q1F1 Q5F1
+Separateurs_Petits/Croix3.png;16;half;0503 0914 Q6F6;Q1F1 Q5F1
+Separateurs_Petits/Deo_gratias.png;20;half;END;
+Separateurs_Petits/Encens.png;13;half;0106;0105 E0B 0113
+Separateurs_Petits/Fleurs.png;14;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;CBMV MU *
+Separateurs_Petits/Geometrique1.png;9;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
+Separateurs_Petits/Geometrique2.png;7;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
+Separateurs_Petits/Geometrique3.png;9;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
+Separateurs_Petits/Geometrique4.png;9;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
+Separateurs_Petits/Geometrique5.png;9;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
+Separateurs_Petits/Geometrique6.png;12;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
+Separateurs_Petits/Geometrique7.png;10;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
+Separateurs_Petits/Geometrique8.png;11;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
+Separateurs_Petits/Geometrique9.png;23;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
+Separateurs_Petits/Lion_Agneau.png;6;half;P0F1 P3F1;1101 10H5F1
+Separateurs_Petits/Lys.png;15;half;MU 0319;CBMV CONP 0621
+Separateurs_Petits/M.png;12;half;CBMV CSMS;OPBM 0912
+Separateurs_Petits/Marie_Reine.png;16;half;0531b;CBMV CSMS 0815
+Separateurs_Petits/Martyrs.png;22;half;UMEX PMEX MRTP;
+Separateurs_Petits/Martyrs2.png;13;half;UMEX PMEX MRTP;
+Separateurs_Petits/Oeil.png;18;half;H1F1;
+Separateurs_Petits/Palmier.png;14;half;CBMV;1208 MU
+Separateurs_Petits/Pax.png;23;half;1225 P1F1;P0F3
+Separateurs_Petits/Pax_Vobis.png;20;half;P1F1 P0F3;P0F1
+Separateurs_Petits/Pax_Vobis_2.png;25;half;P1F1 P0F3;P0F1
+Separateurs_Petits/Sainte_Famille.png;22;half;E1F1;P2F4
+Separateurs_Rectangles/Ange1.png;22;full;0929;0508 1002 0917
+Separateurs_Rectangles/Ange2.png;23;full;1002;0324 1024 0929
+Separateurs_Rectangles/Ange_gardien.png;23;full;1002;
+Separateurs_Rectangles/Ange_roi.png;23;full;0929 0508;0324 1024
+Separateurs_Rectangles/Caeli_enarrant.png;21;full;APEX;1225 P5F5 PSAL
+Separateurs_Rectangles/Chaines.png;24;full;Q6F6 Q6F1 Q6F2 Q6F3 Q6F4 Q6F5 Q6F7 Q5F6b 0915;Q5F1
+Separateurs_Rectangles/IHS.png;21;full;N2 H1F5;0101
+Separateurs_Rectangles/Sacre_Coeur.png;24;full;H2F6;H3F7
+Separateurs_Rectangles/Sicut_Cervus.png;21;full;Q6F7;ODEF PSAL
+Separateurs_Rectangles/Vierge_enfant.png;22;full;CBMV CSMS;OPBM 1011 0101
+Temporal/Ascension/Ascension.png;43;full;P5F5;P6F1 P5F4
+Temporal/Ascension/Ascension2.png;100;full;P5F5;P6F1 P5F4
+Temporal/Careme/Jeune.png;44;full;Q1F1;5GF4 Q1F2 Q1F3 Q1F4 Q1F5 Q1F6 Q1F7
+Temporal/Careme/Jeune2.png;100;full;Q1F1;5GF4 Q1F2 Q1F3 Q1F4 Q1F5 Q1F6 Q1F7
+Temporal/Circoncision/Et_die_octavo.png;100;full;0101;N2
+Temporal/Circoncision/Sainte_Famille.png;32;full;E1F1;E1F1B 0501b
+Temporal/Circoncision/Tulit_Abraham.png;43;full;0101;N2
+Temporal/Epiphanie/Bapteme_Jesus.png;100;full;0113;0106
+Temporal/Epiphanie/Orietur.png;43;full;0106;0105 E0B 0113
+Temporal/Jeudi_Saint/Jardin_Oliviers.png;43;full;Q6F5;Q6F2 Q6F3 Q6F4
+Temporal/Jeudi_Saint/Lavabunt.png;100;full;Q6F5;
+Temporal/Noel/Gloria_in_excelsis.png;100;full;1225;N1F1 1230
+Temporal/Noel/Gloria_in_excelsis2.png;44;full;1225;N1F1 1230
+Temporal/Noel/Nativite.png;100;full;1225;N1F1 1230 1224
+Temporal/Paques/Resurrection.png;43;full;P0F1;P0F2 P0F3 P0F4 P0F5 P0F6 P0F7
+Temporal/Pentecote/Pentecote.png;100;full;P7F1;P7F2 P7F3 P7F4 P7F5 P7F6 P7F7
+Temporal/Pentecote/Pentecote2.png;44;full;P7F1;P7F2 P7F3 P7F4 P7F5 P7F6 P7F7
+Temporal/Rameaux/Rameaux.png;100;full;Q6F1;
+Temporal/Rameaux/Rameaux2.png;43;full;Q6F1;
+Temporal/Rameaux/Saint_Thomas.png;100;full;P1F1;1221
+Temporal/Trinite/Trinite.png;100;full;H1F1;
+Temporal/Trinite/Trinite2.png;43;full;H1F1;
+Temporal/Trinite/Trinite_Pierre_Paul.png;31;full;H1F1;0629 1118
+Temporal/Vendredi_Saint/Crucifixion.png;100;full;Q6F6;0503 0914 0701
+Temporal/Vendredi_Saint/Crucifixion2.png;43;full;Q6F6;0503 0914 0701
+Temporal/Vendredi_Saint/Descente_Croix.png;100;full;Q6F6;Q6F7 Q5F6b 0915
+Temporal/Vendredi_Saint/Flagellation.png;100;full;Q6F6;Q6F2 Q6F3 Q6F4 0701
+Temporal/Vendredi_Saint/Mise_au_tombeau.png;100;full;Q6F7;Q6F6
+Temporal/Vendredi_Saint/Mise_au_tombeau2.png;44;full;Q6F7;Q6F6
+Temporal/Vendredi_Saint/Passion.png;32;full;Q6F6 Q5F1;Q6F1 Q6F2 Q6F3 Q6F4
+Temporal/Vendredi_Saint/Portement_Croix.png;32;full;Q6F6;Q5F1 Q6F2 Q6F3 Q6F4

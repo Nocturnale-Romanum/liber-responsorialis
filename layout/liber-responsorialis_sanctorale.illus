@@ -1,0 +1,49 @@
+# written by layout/plan.py: marker before which the illustration goes (X:<marker>:
+# at the end of the chapter whose last marker it is), file, height in sp or "page",
+# width (full or half), planned page
+S:0118N2R1	Communs/Apotres2.png	10621217	full	16
+S:0202N1R1	Sanctoral/Purification/Prophetesse_Anne_magnificat.png	14272260	full	33
+F:0224b:2	Sanctoral/Saint_Matthias2.png	10953130	full	63
+F:0319:2	Ecriture/Episodes_Evangile/Fiancailles2.png	14604173	full	66
+S:0319N3R2	Sanctoral/Saint_Joseph_mort.png	13940347	full	74
+N:0325:3	Sanctoral/Annonciation/Annonciation2.png	14272260	full	92
+S:0325N3R2	Sanctoral/Annonciation/Et Verbum caro.png	10621217	full	93
+S:Q5F6N2R1	Sanctoral/ND_Douleurs.png	7633999	full	98
+N:P2F4:1	Separateurs_Petits/Sainte_Famille.png	7302086	half	107
+F:0500:1	Separateurs_Petits/Geometrique3.png	2987217	half	115
+N:0508:2	Ecriture/Prophetes_et_Apocalypse/Hierarchie_Celeste.png	11616956	full	128
+S:0508N2R2	Separateurs_Rectangles/Ange_roi.png	7633999	full	129
+N:0531b:3	Sainte_Vierge/Couronnement_Marie.png	14272260	full	142
+S:0118N1R3#2	Temporal/Trinite/Trinite_Pierre_Paul.png	10289304	full	160
+F:0630:2	Sanctoral/Saints_Pierre_Paul.png	7302086	full	167
+F:0701:2	Eucharistie/Precieux_Sang2.png	10621217	full	175
+S:0701N3R2	Eucharistie/Precieux_Sang.png	8961652	full	182
+S:0722N1R2	Sanctoral/Sainte_Madeleine_horiz.png	14936086	full	194
+S:COPON3R1	Separateurs_Petits/Geometrique1.png	2987217	half	257
+N:CONP:3	Communs/Confesseurs.png	9957391	full	267
+F:MU:2	Separateurs_Petits/Lys.png	4978695	half	271
+N:MU:3	Communs/Vierges3.png	14272260	full	279
+S:CDEDN1R3	Ecriture/Sagesse/Sagesse.png	9293565	full	286
+S:CDEDN2R3	Communs/Dedicace2.png	14272260	full	290
+S:CBMVN3R2	Sainte_Vierge/Reine.png	10621217	full	302
+F:CSMS:2	Separateurs_Petits/Ave.png	5642521	half	303
+S:ODEFN3R1	Separateurs_Rectangles/Sicut_Cervus.png	6970173	full	313
+F:0810:2	Separateurs_Petits/Geometrique9.png	7633999	half	328
+S:0810N1R2	Sanctoral/Saint_Laurent.png	7633999	full	329
+N:0815:2	Separateurs_Petits/Marie_Reine.png	5310608	half	339
+S:0503N2R3	Separateurs_Petits/Croix3.png	5310608	half	363
+F:1002:2	Separateurs_Rectangles/Ange1.png	7302086	full	377
+S:1002N1R2	Separateurs_Rectangles/Ange_gardien.png	7633999	full	378
+S:1002N1R3	Separateurs_Petits/Ange.png	5642521	half	379
+F:1011:2	Separateurs_Rectangles/Vierge_enfant.png	7302086	full	394
+S:1024N1R2	Separateurs_Rectangles/Ange2.png	7633999	full	404
+F:1028:2	Sanctoral/Saints_Simon_Jude.png	7302086	full	414
+S:A1N1R2	Separateurs_Petits/ChiRho.png	4314869	half	415
+N:10H5F1:2	Separateurs_Petits/ChiRho3.png	2987217	half	417
+S:10H5N3R1	Separateurs_Petits/ChiRho1.png	2987217	half	419
+S:1208N2R2	Separateurs_Petits/Palmier.png	4646782	half	463
+F:1211:2	Separateurs_Petits/Fleurs.png	4646782	half	467
+S:1226N2R2	Sanctoral/Saint_Etienne.png	7302086	full	475
+F:1228:2	Ecriture/Prophetes_et_Apocalypse/Agneau.png	10621217	full	487
+S:EX0211N3R2	Sainte_Vierge/Mediatrice.png	14604173	full	503
+F:EX1208:2	Sanctoral/Transfiguration2.png	13940347	full	518

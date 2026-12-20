@@ -14,6 +14,9 @@
 --    page style (no running head). Takes effect on the next compilation.
 -- 5. Dump: every page's vertical list is written to <jobname>.lrdump, which
 --    layout/plan.py (in measure mode) and layout/report.py read.
+-- 6. Illustrations: layout/<jobname>.illus, also written by plan.py, lists the
+--    markers before which an illustration goes (\lrillustration, or
+--    \lrfullpage for a page of its own), and the chapters at whose end one goes.
 --
 -- Measure mode (\def\lrmeasure{} before loading): no breaks, no aeration,
 -- and a giant \textheight so that each chapter flows on a single page, or on
@@ -48,6 +51,32 @@ local function readlines(path)
 end
 
 L.breaks = L.measure and {} or readlines('layout/' .. tex.jobname .. '.breaks')
+
+-- illustrations: marker key (or X:<last marker of a chapter>), file, height in sp
+-- or "page", width (full or half)
+local function readillus(path)
+  local t = {}
+  local f = io.open(path, 'r')
+  if f then
+    for l in f:lines() do
+      local key, file, h, w = l:match('^([^#\t][^\t]*)\t([^\t]+)\t([^\t]+)\t([^\t]+)')
+      if key then t[key] = {file = file, h = h, w = w} end
+    end
+    f:close()
+  end
+  return t
+end
+L.illus = L.measure and {} or readillus('layout/' .. tex.jobname .. '.illus')
+
+local function illustration(key)
+  local il = L.illus[key]
+  if not il then return '' end
+  local frac = il.w == 'half' and '0.5' or '1'
+  if il.h == 'page' then
+    return '\\lrfullpage{' .. il.file .. '}{' .. frac .. '}'
+  end
+  return '\\lrillustration{' .. il.file .. '}{' .. il.h .. 'sp}{' .. frac .. '}'
+end
 L.toppages = readlines(tex.jobname .. '.lrtop')
 L.newtop = {}
 L.occ = {}
@@ -77,17 +106,24 @@ function L.mark(kind, id)
     -- nothing is discarded; the J marker tells the planner to join the pages
     L.pending = key
     tex.sprint('\\directlua{lrlayout.put("J")}\\penalty-10000 \\directlua{lrlayout.put(lrlayout.pending)}')
-  elseif L.breaks[key] then
+  elseif L.breaks[key] or L.illus[key] then
     -- the key goes through Lua, not through TeX, which would double its #
     L.pending = key
-    tex.sprint('\\newpage\\directlua{lrlayout.put(lrlayout.pending)}')
+    tex.sprint((L.breaks[key] and '\\newpage' or '') .. illustration(key)
+      .. '\\directlua{lrlayout.put(lrlayout.pending)}')
   else
     L.put(key)
   end
+  L.lastkey = key
   if kind == 'N' then L.lastnocturn = key end
   if kind == 'F' and L.toppages[key] then
     tex.sprint('\\thispagestyle{empty}')
   end
+end
+
+-- at the end of a chapter: the illustration planned after its last marker
+function L.chapterend()
+  if L.lastkey then tex.sprint(illustration('X:' .. L.lastkey)) end
 end
 
 -- after a nocturn title: "Ut infra" if the title ends its page (U: lines of
@@ -145,10 +181,18 @@ local function dumpfile()
   return dump
 end
 
+-- an illustration box holds an I marker (\lrillustration)
+local function isillus(box)
+  for n in node.traverse_id(WHATSIT, box.head) do
+    if n.subtype == USER and n.user_id == L.userid and n.value == 'I' then return true end
+  end
+  return false
+end
+
 local function writenode(f, n)
   local id = n.id
   if id == HLIST or id == VLIST then
-    local feat = (id == HLIST) and linefeatures(n) or ''
+    local feat = (id == HLIST) and linefeatures(n) or (isillus(n) and 'I' or '')
     f:write(string.format('B %d %d %s\n', n.height, n.depth, feat))
   elseif id == RULE then
     f:write(string.format('B %d %d\n', n.height, n.depth))

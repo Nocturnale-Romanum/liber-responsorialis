@@ -7,6 +7,7 @@ simulates TeX's page builder, and chooses before which titles and pieces a
 pieces, pages, and blank space left at the bottom of pages once the aeration is spent. Writes layout/<jobname>.breaks.
 """
 import argparse
+import bisect
 import os
 import re
 import sys
@@ -26,6 +27,7 @@ COSTS = {
     'shrink_per_pt': 0.1,         # interline glue shrunk to fit the page (mild)
     'white_per_pt': 0.001,        # blank space left at the bottom once the aeration is spent
     'page': 8,                    # every page (Lagrange multiplier on the page count)
+    'illustration_per_pt': -0.001,  # an illustration, by its height: a tiny bonus
 }
 # in ferias, each turn costs one level less: other -> verse -> repetenda
 FERIA_KIND = {'turn_other': 'turn_before_verse',
@@ -49,6 +51,34 @@ MAXPITCH = 80 * 65536
 TITLEROOM = round(10 / 25.4 * 72.27 * 65536)  # aeration around a score, above a title  # maximal distance between the baselines of two aerated staves
 
 AWFUL, INF_BAD, DEPLORABLE, EJECT = 0x3FFFFFFF, 10000, 100000, -10000
+
+# an illustration is put before a marker as \vskip, a box of its height, \vskip
+# (\lrillustration in common_headers.tex); 100 % of the page: a page of its own
+ILLUS_SKIP = 6 * 65536
+FULL_PAGE = 100
+PRICE_STEP = 0.05  # first rise of the price of a scarce image
+
+
+def illus_nodes(h):
+    return [('G', ILLUS_SKIP, 0, 0, 0, 0, 0), ('B', h, 0, 'I'), ('G', ILLUS_SKIP, 0, 0, 0, 0, 0)]
+
+
+class Inserted:
+    """The nodes of a segment with an illustration inserted before nodes[k]."""
+
+    def __init__(self, nodes, k, extra):
+        self.nodes, self.k, self.extra = nodes, k, extra
+
+    def __len__(self):
+        return len(self.nodes) + len(self.extra)
+
+    def __getitem__(self, v):
+        if v < self.k:
+            return self.nodes[v]
+        v -= self.k
+        if v < len(self.extra):
+            return self.extra[v]
+        return self.nodes[self.k + v - len(self.extra)]
 
 
 def badness(t, s):
@@ -206,7 +236,8 @@ def staff_gaps(nodes, start, end, maxpitch):
             title = True
         elif x[0] == 'B':
             if prev is not None and glue is not None:
-                staff, pstaff = x[1] > STAFF, prev[1] > STAFF
+                staff = x[1] > STAFF and 'I' not in x[3]
+                pstaff = prev[1] > STAFF and 'I' not in prev[3]
                 if staff and pstaff:
                     gaps[glue] = max(maxpitch - (prev[2] + between + x[1]), 0)
                 elif staff or pstaff or title:
@@ -250,6 +281,51 @@ class Segment:
                 self.piece_of[i] = (cur, len(self.pieces[cur]))
                 self.pieces[cur].append(i)
         self.breakable = [i for i in self.markers if nodes[i][1][0] in 'SFN']
+        self.starts = [i for i in self.markers if nodes[i][1][0] == 'S']
+        # where an illustration may go, and the days it may illustrate there:
+        # before a feast title (that feast, or the end of the previous one),
+        # before a nocturn title or a piece of the feast, except between a
+        # rubric and the piece it introduces, and at the end of the segment
+        # (before the fill glue of its \newpage)
+        self.points = {}
+        cur = None
+        rubric = False
+        for i, x in enumerate(nodes):
+            if x[0] == 'M':
+                kind = x[1][0]
+                if kind in 'FN':
+                    rubric = False
+                if kind == 'F':
+                    code = feast_code(x[1])
+                    self.points[i] = {cur, code} - {None}
+                    cur = code
+                elif kind in 'SN' and cur and not rubric:
+                    self.points[i] = {cur}
+                if x[1].startswith('R:'):
+                    rubric = True
+            elif x[0] == 'B' and x[1] > STAFF:
+                rubric = False
+        end = len(nodes)
+        while end > 0 and nodes[end - 1][0] == 'G' and nodes[end - 1][3] > 0:
+            end -= 1
+        if cur:
+            self.points[end] = {cur}
+        self.end_point = end
+        self.last_key = next((nodes[i][1] for i in reversed(self.markers) if nodes[i][1] != 'J'), None)
+        self.heights = {}  # point -> heights (% of the page) of the illustrations that may go there
+
+    def has_piece(self, a, b):
+        """True if a piece starts in nodes[a:b]."""
+        j = bisect.bisect_left(self.starts, a)
+        return j < len(self.starts) and self.starts[j] < b
+
+    def point_key(self, k):
+        return 'X:' + self.last_key if k == self.end_point else self.nodes[k][1]
+
+
+def feast_code(key):
+    """F:0118:2#2 -> 0118"""
+    return key.split('#', 1)[0].split(':')[1]
 
 
 def turn_cost(seg, end, nxt, turned):
@@ -284,7 +360,7 @@ def turn_cost(seg, end, nxt, turned):
     return cost, (piece, kind)
 
 
-def orphan_title(seg, start, end):
+def orphan_title(seg, start, end, ins=None):
     """True if the page ends after a title that is not followed, on the same
     page, by the first line of a piece (or by the end of its feast)."""
     nodes = seg.nodes
@@ -295,7 +371,7 @@ def orphan_title(seg, start, end):
             last_title = i
         elif x[0] == 'B' and last_title is not None and i in seg.piece_of:
             last_title = None
-    if last_title is None:
+    if last_title is None or (ins is not None and ins > last_title):
         return False
     # the marker alone at the bottom: the title itself opens the next page
     if not any(nodes[i][0] == 'B' and nodes[i][1] > 0 for i in range(last_title, end)):
@@ -348,20 +424,58 @@ def page_cost(geo, natural, room):
     return (white * COSTS['white_per_pt'] + shrunk * COSTS['shrink_per_pt']) / 65536
 
 
-def plan_segment(seg, geo, first_page, end_parity=None):
-    """Dynamic programming over page starts. Returns, for each parity of the
-    last page, (cost, pages, breaks, turns).
+def build(seg, s, geo, forced=None, ins=None):
+    """build_page from nodes[s], with an illustration of height h inserted
+    before nodes[k] if ins = (k, h). Indices are given and returned in the
+    segment's own numbering; the last value tells whether the illustration
+    is on the page."""
+    if ins is None:
+        return build_page(seg.nodes, s, geo, forced) + (False,)
+    k, h = ins
+    extra = illus_nodes(h)
+    n = len(extra)
+    view = Inserted(seg.nodes, k, extra)
+    # a \newpage at nodes[k] comes before the illustration
+    vf = None if forced is None else (forced if forced <= k else forced + n)
+    e, nx, natural, room, fired = build_page(view, s, geo, vf)
 
-    A state is (start index, page parity, lo): a page that ends naturally
-    forbids any \\newpage at the markers up to the point where TeX decided to
-    break it (lo), since TeX would have broken there instead."""
+    def back(v):
+        return v if v <= k else (k if v <= k + n else v - n)
+    return back(e), back(nx), natural, room, back(fired), e >= k + 2
+
+
+def illus_height(geo, pct):
+    return round(geo.vsize * pct / 100)
+
+
+def plan_segment(seg, geo, first_page, price={}):
+    """Dynamic programming over page starts. Returns, for each parity of the
+    last page, (cost, pages, final state).
+
+    A state is (start index, illustrated, page parity, lo): a page that ends
+    naturally forbids any \\newpage, or illustration, at the markers up to
+    the point where TeX decided to break it (lo), since TeX would have
+    broken there instead; `illustrated` is true if an illustration was put
+    since the last piece started (no two illustrations in a row). A page
+    holds at most one illustration; `price` gives the extra cost of a
+    (point, height) pair (scarce images, see main)."""
     nodes = seg.nodes
-    start = (0, first_page % 2, 0)
-    best = {start: (0.0, 0, None, None)}
+    start = (0, False, first_page % 2, 0)
+    best = {start: (0.0, 0, None, None, None, None, None)}
     results = {}
     cache = {}
-    # transitions always move forward: processing states by increasing start
-    # index settles each of them before it is expanded
+    bonus = COSTS['illustration_per_pt'] / 65536
+    points = sorted(seg.heights)
+
+    def built(s, forced, ins):
+        key = (s, forced, ins)
+        if key not in cache:
+            cache[key] = build(seg, s, geo, forced, ins and (ins[0], illus_height(geo, ins[1])))
+        return cache[key]
+
+    # transitions always move forward, or add a page of illustration at the
+    # same start with `illustrated` set: processing states by increasing
+    # (start, illustrated) settles each of them before it is expanded
     heap = [start]
     done = set()
     while heap:
@@ -369,62 +483,113 @@ def plan_segment(seg, geo, first_page, end_parity=None):
         if state in done:
             continue
         done.add(state)
-        s, par, lo = state
-        cost, pages, _, _ = best[state]
-        if s >= len(nodes) or all(x[0] != 'B' for x in nodes[s:]):
-            prev = results.get(par)
-            if prev is None or cost < prev[0]:
-                results[par] = (cost, pages, state)
-            continue
-        key = (s, None)
-        if key not in cache:
-            cache[key] = build_page(nodes, s, geo)
-        nat_end, nat_next, natural, gaps, fired = cache[key]
-        if any(nat_next < m <= fired for m in seg.breakable):
-            nat_lo = fired
-        else:
-            nat_lo = 0
-        options = [(nat_end, nat_next, natural, gaps, None, nat_lo)]
-        for m in seg.breakable:
-            if s < m <= fired and m > lo:
-                if not any(nodes[j][0] == 'B' for j in range(s, m)):
-                    continue
-                k2 = (s, m)
-                if k2 not in cache:
-                    cache[k2] = build_page(nodes, s, geo, forced=m)
-                e, nx, nt, gp, _ = cache[k2]
-                if e == m:
-                    options.append((e, nx, nt, gp, m, 0))
-        for e, nx, nt, gp, forced, nlo in options:
-            if nx <= s:
-                continue
-            if orphan_title(seg, s, e) and (geo.vsize - nt - gp < ILLUSTRATION
-                                            or not any(nodes[j][0] == 'B' and nodes[j][1] > STAFF
-                                                       for j in range(s, e))):
-                continue
-            if detached_rubric(seg, e, nx) or detached_lead_in(seg, e, nx):
-                continue
-            c = COSTS['page'] + page_cost(geo, nt, gp)
-            tc, _ = turn_cost(seg, e, nx, turned=(par == 1))
-            c += tc
-            nstate = (nx, 1 - par, nlo)
-            val = (cost + c, pages + 1, state, forced)
+        s, illustrated, par, lo = state
+        cost, pages = best[state][:2]
+
+        def push(nstate, c, forced, ins, e, nx):
+            val = (cost + c, pages + 1, state, forced, ins, e, nx)
             if nstate not in best or val[0] < best[nstate][0]:
                 best[nstate] = val
                 heappush(heap, nstate)
+
+        final = s >= len(nodes) or all(x[0] != 'B' for x in nodes[s:])
+        if final:
+            prev = results.get(par)
+            if prev is None or cost < prev[0]:
+                results[par] = (cost, pages, state)
+        # a page of illustration, before the first marker of the page (or
+        # at the end of the segment)
+        if not illustrated:
+            if final:
+                k = seg.end_point
+            else:
+                k = next(j for j in range(s, len(nodes)) if nodes[j][0] not in 'GKP')
+            if (k > lo and FULL_PAGE in seg.heights.get(k, ())
+                    and price.get((k, FULL_PAGE), 0) < AWFUL):
+                push((s, True, 1 - par, 0), COSTS['page'] + bonus * geo.vsize + price.get((k, FULL_PAGE), 0),
+                     None, (k, FULL_PAGE), None, None)
+        if final:
+            continue
+
+        nat_end, nat_next, natural, gaps, fired, _ = built(s, None, None)
+        insertions = [None]
+        for k in points[bisect.bisect_left(points, max(s, lo + 1)):]:
+            if k > fired:
+                break
+            if illustrated and not seg.has_piece(s, k):
+                continue
+            insertions += [(k, h) for h in seg.heights[k] if h != FULL_PAGE]
+        for ins in insertions:
+            e0, nx0, nt0, gp0, fired0, on = built(s, None, ins)
+            if ins is not None and not on:
+                continue
+            # TeX saw up to fired0 before breaking: no \newpage, nor
+            # illustration, there on the next page
+            if any(nx0 < m <= fired0 for m in seg.breakable) or any(nx0 <= m <= fired0 for m in points):
+                nat_lo = fired0
+            else:
+                nat_lo = 0
+            options = [(e0, nx0, nt0, gp0, None, nat_lo)]
+            for m in seg.breakable:
+                if s < m <= fired0 and m > lo and (ins is None or m > ins[0]):
+                    if not any(nodes[j][0] == 'B' for j in range(s, m)):
+                        continue
+                    e, nx, nt, gp, _, on = built(s, m, ins)
+                    if e == m and (ins is None or on):
+                        options.append((e, nx, nt, gp, m, 0))
+            for e, nx, nt, gp, forced, nlo in options:
+                if nx <= s:
+                    continue
+                k = ins[0] if ins else None
+                if orphan_title(seg, s, e, k) and (geo.vsize - nt - gp < ILLUSTRATION
+                                                   or not any(nodes[j][0] == 'B' and nodes[j][1] > STAFF
+                                                              for j in range(s, e))):
+                    continue
+                if detached_rubric(seg, e, nx) or detached_lead_in(seg, e, nx):
+                    continue
+                c = COSTS['page'] + page_cost(geo, nt, gp)
+                tc, _ = turn_cost(seg, e, nx, turned=(par == 1))
+                c += tc
+                if ins:
+                    c += bonus * illus_height(geo, ins[1]) + price.get(ins, 0)
+                    nill = not seg.has_piece(k, e)
+                else:
+                    nill = illustrated and not seg.has_piece(s, e)
+                push((nx, nill, 1 - par, nlo), c, forced, ins, e, nx)
     return best, results
 
 
 def backtrack(best, final_state):
-    breaks, pages = [], []
+    """Pages of the plan: (start, end, next start, forced break, illustration);
+    a page of illustration has no end."""
+    pages = []
     st = final_state
     while best[st][2] is not None:
-        _, _, prev, forced = best[st]
-        if forced is not None:
-            breaks.append(forced)
-        pages.append(prev[0])
+        _, _, prev, forced, ins, e, nx = best[st]
+        pages.append((prev[0], e, nx, forced, ins))
         st = prev
-    return list(reversed(breaks)), list(reversed(pages))
+    return list(reversed(pages))
+
+
+def match_images(slots, bank):
+    """Give a distinct image to each slot (segment, point, height, days);
+    returns {slot index: image index} and the unmatched slot indices
+    (augmenting paths, slots and images in order)."""
+    cands = [[i for i, im in enumerate(bank) if im.pct == h and im.fits(days)]
+             for _, _, h, days in slots]
+    owner = {}
+
+    def augment(j, seen):
+        for i in cands[j]:
+            if i in seen:
+                continue
+            seen.add(i)
+            if i not in owner or augment(owner[i], seen):
+                owner[i] = j
+                return True
+        return False
+    unmatched = [j for j in range(len(slots)) if not augment(j, set())]
+    return {j: i for i, j in owner.items()}, unmatched
 
 
 def main():
@@ -435,6 +600,7 @@ def main():
     ap.add_argument('--page-cost', type=float, default=COSTS['page'])
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--pages', default=None, help='write the planned page of each marker to this file')
+    ap.add_argument('--no-illustrations', action='store_true')
     args = ap.parse_args()
     COSTS['page'] = args.page_cost
 
@@ -471,12 +637,97 @@ def main():
             run_of[i] = runs[k]
             k += 1
 
-    page = cfg.get('first_page', 1)
+    # illustrations: the days each point may illustrate, from the segment
+    # itself and from its place in the volume
+    bank = [] if args.no_illustrations else read_bank(
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), cfg.get('illustrations', 'illustrations.csv')))
+    plan_units = [i for i, u in enumerate(units) if u[0] == 'plan']
+    part_ends = set(cfg.get('part_ends', []))
+    for i in plan_units:
+        seg = units[i][1]
+        if seg.end_point in seg.points:
+            if i + 1 < len(units) and units[i + 1][0] == 'fixed':
+                seg.points[seg.end_point] |= set(run_of[i + 1].get('days', []))
+            if seg_name(seg) in part_ends or i == plan_units[-1]:
+                seg.points[seg.end_point].add('END')
+        if i > 0 and units[i - 1][0] == 'fixed':
+            first = next((m for m in seg.markers if seg.nodes[m][1][0] == 'F'), None)
+            if first in seg.points:
+                seg.points[first] |= set(run_of[i - 1].get('days', []))
+        for k, days in seg.points.items():
+            hs = {im.pct for im in bank if im.fits(days)}
+            if hs:
+                seg.heights[k] = hs
+
+    def plan_all(price, memo):
+        """Plan every segment in order: [(unit, first page, cost, pages)]."""
+        out, page = [], cfg.get('first_page', 1)
+        for i, u in enumerate(units):
+            if u[0] == 'fixed':
+                page += run_of[i]['pages']
+                continue
+            seg = u[1]
+            need = None
+            if i + 1 < len(units) and units[i + 1][0] == 'fixed':
+                need = run_of[i + 1].get('parity')
+            key = (i, page % 2, frozenset(price.get(i, {}).items()))
+            if key not in memo:
+                best, results = plan_segment(seg, geo, page, price.get(i, {}))
+                cands = list(results.items())
+                if need is not None:
+                    ok = [(p, r) for p, r in cands if (page + r[1]) % 2 == need]
+                    if ok:
+                        cands = ok
+                    else:
+                        print(f'warning: cannot reach parity {need} after {seg_name(seg)}', file=sys.stderr)
+                _, (cost, npages, final) = min(cands, key=lambda kv: kv[1][0])
+                memo[key] = (cost, backtrack(best, final))
+            cost, pages = memo[key]
+            out.append((i, page, cost, pages))
+            page += len(pages)
+        return out
+
+    # a distinct image for each illustration: when the bank runs short, the
+    # images wanted by the illustrations left without one get dearer (each
+    # time twice as much as the last), and the volume is planned again; a
+    # (point, height) costs the price of its cheapest image
+    raised = dict.fromkeys(range(len(bank)), 0.0)
+    step = dict.fromkeys(range(len(bank)), PRICE_STEP)
+    eligible = {}
+    for i in plan_units:
+        seg = units[i][1]
+        for k, hs in seg.heights.items():
+            for h in hs:
+                eligible[(i, k, h)] = [j for j, im in enumerate(bank) if im.pct == h and im.fits(seg.points[k])]
+    memo = {}
+    for rnd in range(40):
+        price = {}
+        for (i, k, h), js in eligible.items():
+            v = min(raised[j] for j in js)
+            if v:
+                price.setdefault(i, {})[(k, h)] = v
+        plans = plan_all(price, memo)
+        slots = [(i, ins[0], ins[1], units[i][1].points[ins[0]])
+                 for i, _, _, pages in plans for *_, ins in pages if ins]
+        assigned, unmatched = match_images(slots, bank)
+        print(f'round {rnd}: {len(slots)} illustrations, {len(unmatched)} without an image', file=sys.stderr)
+        if not unmatched:
+            break
+        for j in {j for u in unmatched for j in eligible[(slots[u][0],) + slots[u][1:3]]}:
+            raised[j] += step[j]
+            step[j] *= 2
+    else:
+        sys.exit('could not give a distinct image to each illustration')
+    image_of = {slots[j][:2]: bank[im] for j, im in assigned.items()}
+
     all_breaks = []
     stats = {'turn_before_repetenda': 0, 'turn_before_verse': 0, 'turn_other': 0}
     feria = dict.fromkeys(stats, 0)
     pages_of = {}  # marker key -> planned page
     utinfra = []   # nocturn titles ending a page: "Ut infra" below them
+    illus = []     # (marker key, image, page)
+    plan_of = {p[0]: p for p in plans}
+    page = cfg.get('first_page', 1)
     for i, u in enumerate(units):
         if u[0] == 'fixed':
             run = run_of[i]
@@ -486,73 +737,126 @@ def main():
             page += run['pages']
             continue
         seg = u[1]
-        best, results = plan_segment(seg, geo, page)
-        need = None
-        if i + 1 < len(units) and units[i + 1][0] == 'fixed':
-            need = run_of[i + 1].get('parity')
-        cands = list(results.items())
-        if need is not None:
-            ok = [(p, r) for p, r in cands if (page + r[1]) % 2 == need]
-            if ok:
-                cands = ok
-            else:
-                print(f'warning: cannot reach parity {need} after {seg_name(seg)}', file=sys.stderr)
-        par, (cost, pages, final) = min(cands, key=lambda kv: kv[1][0])
-        breaks, starts = backtrack(best, final)
+        _, _, cost, pages = plan_of[i]
+        breaks = [f for _, _, _, f, _ in pages if f is not None]
+        placed = {}
         p = page
-        for k, s in enumerate(starts):
-            e, nx = page_end(seg, geo, s, breaks)
-            _, info = turn_cost(seg, e, nx, turned=(p % 2 == 1))
-            if info and info[1]:
-                stats[info[1]] += 1
-                if info[0] in seg.feria:
-                    feria[info[1]] += 1
-            if orphan_title(seg, s, e):
-                last = [m for m in seg.markers if s <= m < e and seg.nodes[m][1][0] in 'FN'][-1]
-                if seg.nodes[last][1].startswith('N:'):
-                    utinfra.append('U:' + seg.nodes[last][1])
-            stop = starts[k + 1] if k + 1 < len(starts) else len(seg.nodes)
-            for m in seg.markers:
-                if s <= m < stop:
-                    pages_of.setdefault(seg.nodes[m][1].split('#', 1)[0], p)
+        for k, (s, e, nx, forced, ins) in enumerate(pages):
+            if ins:
+                placed[ins[0]] = ins[1]
+                illus.append((seg.point_key(ins[0]), image_of[(i, ins[0])], p))
+            if e is not None:
+                _, info = turn_cost(seg, e, nx, turned=(p % 2 == 1))
+                if info and info[1]:
+                    stats[info[1]] += 1
+                    if info[0] in seg.feria:
+                        feria[info[1]] += 1
+                if orphan_title(seg, s, e, ins and ins[0]):
+                    last = [m for m in seg.markers if s <= m < e and seg.nodes[m][1][0] in 'FN'][-1]
+                    if seg.nodes[last][1].startswith('N:'):
+                        utinfra.append('U:' + seg.nodes[last][1])
+                stop = pages[k + 1][0] if k + 1 < len(pages) else len(seg.nodes)
+                for m in seg.markers:
+                    if s <= m < stop:
+                        pages_of.setdefault(seg.nodes[m][1].split('#', 1)[0], p)
             p += 1
-        # what TeX will do with these breaks
-        s, replayed = 0, 0
-        while any(x[0] == 'B' for x in seg.nodes[s:]):
-            s = page_end(seg, geo, s, breaks)[1]
-            replayed += 1
-        if replayed != pages:
-            print(f'warning: {seg_name(seg)}: {pages} pages planned, {replayed} replayed', file=sys.stderr)
+        # what TeX will do with these breaks and illustrations
+        replayed = replay(seg, geo, breaks, placed)
+        if replayed != [x[0] for x in pages]:
+            k = next((k for k, (a, b) in enumerate(zip(replayed, pages)) if a != b[0]), min(len(replayed), len(pages)))
+            print(f'warning: {seg_name(seg)}: {len(pages)} pages planned, {len(replayed)} replayed, '
+                  f'from page {page + k} on ({pages[k - 1] if k else None})', file=sys.stderr)
         all_breaks += [seg.nodes[m][1] for m in breaks]
-        print(f'{seg_name(seg):24} pages {page}-{page + pages - 1}  breaks {len(breaks)}  cost {cost:.0f}')
-        page += pages
+        print(f'{seg_name(seg):24} pages {page}-{page + len(pages) - 1}  breaks {len(breaks)}  '
+              f'illustrations {len(placed)}  cost {cost:.0f}')
+        page += len(pages)
     if cfg.get('tail_pages'):
         # material not laid out in measure mode (indices)
         print(f'{"tail":24} pages {page}-{page + cfg["tail_pages"] - 1}  (fixed)')
         page += cfg['tail_pages']
-    print(f'total {page - 1} pages; turns: {stats}; of which in ferias: {feria}')
+    nfull = sum(1 for _, im, _ in illus if im.pct == FULL_PAGE)
+    print(f'total {page - 1} pages; turns: {stats}; of which in ferias: {feria}; '
+          f'illustrations: {len(illus)}, of which {nfull} full pages')
     if args.pages:
         with open(args.pages, 'w') as f:
             for key, p in pages_of.items():
                 f.write(f'{key} {p}\n')
     if not args.dry_run:
-        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), args.job + '.breaks')
+        here = os.path.dirname(os.path.abspath(__file__))
+        path = os.path.join(here, args.job + '.breaks')
         with open(path, 'w') as f:
             f.write('# written by layout/plan.py: a \\newpage is inserted before each marker below;\n'
                 '# U:<nocturn marker>: "Ut infra" under that nocturn title\n')
             for b in all_breaks + utinfra:
                 f.write(b + '\n')
         print('wrote', path)
+        path = os.path.join(here, args.job + '.illus')
+        with open(path, 'w') as f:
+            f.write('# written by layout/plan.py: marker before which the illustration goes (X:<marker>:\n'
+                    '# at the end of the chapter whose last marker it is), file, height in sp or "page",\n'
+                    '# width (full or half), planned page\n')
+            for key, im, p in illus:
+                h = 'page' if im.pct == FULL_PAGE else illus_height(geo, im.pct)
+                f.write(f'{key}\t{im.file}\t{h}\t{im.width}\t{p}\n')
+        print('wrote', path)
 
 
-def page_end(seg, geo, s, breaks):
-    nat_end, nat_next, _, _, fired = build_page(seg.nodes, s, geo)
+class Image:
+    def __init__(self, file, pct, width, days):
+        self.file, self.pct, self.width, self.days = file, pct, width, days
+
+    def fits(self, days):
+        """May illustrate a point that may take these days (EX: appendix
+        offices, like the feast itself)."""
+        days = days | {d.removeprefix('EX') for d in days}
+        return bool(self.days & days) or '*' in self.days
+
+
+def read_bank(path):
+    """layout/illustrations.csv"""
+    bank = []
+    with open(path, encoding='utf-8') as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith('#'):
+                continue
+            file, pct, width, main, other = (x.strip() for x in line.split(';'))
+            bank.append(Image(file, int(pct), width, set(main.split()) | set(other.split())))
+    return bank
+
+
+def page_end(seg, geo, s, breaks, ins=None):
+    """End of the page from nodes[s] with these breaks (and the illustration
+    ins = (point, height in sp)), as TeX makes it: (end, next start, illustration on the page)."""
+    nat_end, nat_next, _, _, fired, on = build(seg, s, geo, None, ins)
     for m in breaks:
         if s < m <= fired:
-            e, nx, _, _, _ = build_page(seg.nodes, s, geo, forced=m)
+            e, nx, _, _, _, on2 = build(seg, s, geo, m, ins)
             if e == m:
-                return e, nx
-    return nat_end, nat_next
+                return e, nx, on2
+    return nat_end, nat_next, on
+
+
+def replay(seg, geo, breaks, placed):
+    """Starts of the pages TeX makes of the segment with these breaks and
+    illustrations ({point: height in % of the page})."""
+    nodes = seg.nodes
+    s, n, used = 0, [], set()
+    while True:
+        final = all(x[0] != 'B' for x in nodes[s:])
+        k = seg.end_point if final else next(j for j in range(s, len(nodes)) if nodes[j][0] not in 'GKP')
+        if placed.get(k) == FULL_PAGE and k not in used:
+            used.add(k)
+            n.append(s)
+        if final:
+            return n
+        ins = next(((k, pct) for k, pct in sorted(placed.items())
+                    if k >= s and pct != FULL_PAGE and k not in used), None)
+        e, nx, on = page_end(seg, geo, s, breaks, ins and (ins[0], illus_height(geo, ins[1])))
+        if ins and on:
+            used.add(ins[0])
+        n.append(s)
+        s = nx
 
 
 def seg_name(seg):

@@ -39,7 +39,8 @@ def main():
                     turns[info[1]].append((p, info[0], cost))
                 else:
                     facing += 1
-            title = plan.orphan_title(seg, s, e)
+            ins = next((j for j in range(s, e) if nodes[j][0] == 'B' and 'I' in nodes[j][3]), None)
+            title = plan.orphan_title(seg, s, e, ins)
         else:
             title = False
         # blank space beyond the aeration

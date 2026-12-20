@@ -1,5 +1,5 @@
 {
-  "comment": "Page layout of the LRS. Fixed blocks are laid out by hand, in this order; parity 0 or 1: the block must start on an even (left) or odd (right) page. tail_pages: pages after the last segment, absent from the measure (indices).",
+  "comment": "Page layout of the LRS. Fixed blocks are laid out by hand, in this order; parity 0 or 1: the block must start on an even (left) or odd (right) page. tail_pages: pages after the last segment, absent from the measure (indices). days: illustrations of these days may go just before or after the block. part_ends: segments (by their first feast marker) ending a major part, where an END illustration may go (and the last segment).",
   "first_page": 1,
   "fixed_markers": [
     "F:OR:",
@@ -18,8 +18,17 @@
     {
       "name": "lrs20_psalterium_ordinarium",
       "pages": 17,
-      "parity": 1
+      "parity": 1,
+      "days": [
+        "PSAL",
+        "OR"
+      ]
     }
   ],
-  "tail_pages": 11
+  "tail_pages": 11,
+  "part_ends": [
+    "F:0700:1",
+    "F:ODEF:2",
+    "F:1200:1"
+  ]
 }
