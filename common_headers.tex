@@ -245,6 +245,8 @@ end
     \gresetinitiallines{1}%
     \grechangedim{annotationraise}{\largeannraise}{scalable}%
     \grechangestyle{initial}{\initialfont{DescleeFlora}{\largeinitialsize}}%
+    %% first word in small caps
+    \grechangestyle{firstword}{\scshape}%
   }{}%
   \ifthenelse{\equal{\nextscoreinitialsize}{double}}{%
     \gresetinitiallines{2}%
@@ -252,6 +254,8 @@ end
     %% no page break between the two lines of the initial
     \grechangecount{clubpenalty}{10000}%
     \grechangestyle{initial}{\initialfont{SolesmesCaps}{\doubleinitialsize}}%
+    %% first word in small caps
+    \grechangestyle{firstword}{\scshape}%
   }{}%
 }
 
@@ -304,6 +308,7 @@ end
   \initialsize{\defaultinitialsize}
   \grechangedim{annotationraise}{\annraise}{scalable}
   \grechangecount{clubpenalty}{0}
+  \grechangestyle{firstword}{}
   \nextscoreinitial{normal}
   \vspace{1mm}
 }
