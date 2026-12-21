@@ -36,7 +36,8 @@ choisit les sauts de page, et un filtre Lua aère les pages incomplètes.
 demi-largeur centrée), jours principaux et autres jours compatibles (codes de
 fête ; `*` = n'importe quelle fête, `END` = fin de l'ouvrage ou d'une partie
 majeure, `PSAL` et `OR` = à côté du bloc fixe du psautier, voir `days` et
-`part_ends` dans la configuration). Aucune n'est obligatoire : `plan.py` en
+`part_ends` dans la configuration) et, au besoin, des drapeaux : `off` (hors
+du pool), `notop` (jamais en haut de page : va sous un texte ou une partition). Aucune n'est obligatoire : `plan.py` en
 place une là où elle améliore la mise en page, avec un bonus minime
 proportionnel à sa hauteur (`illustration_per_pt`), qui la préfère à un blanc
 à coût égal. Une page pleine paie le coût d'une page.
@@ -46,8 +47,15 @@ proportionnel à sa hauteur (`illustration_per_pt`), qui la préfère à un blan
   répons de la fête (pas entre une rubrique et la pièce qu'elle introduit), à
   la fin d'un chapitre ; une page pleine, entre deux pages.
 - Jamais deux illustrations sans un répons entre elles ; au plus une par page.
-- Une image ne sert qu'une fois par volume : quand la banque ne suffit pas,
-  les images disputées deviennent plus chères, et le volume est replanifié.
+- En haut de page, une illustration n'est plus celle de la fête précédente
+  (elle se lirait comme celle de la suivante), et elle ne précède pas deux
+  titres à la suite : elle va alors entre eux.
+- Une image ne sert qu'une fois par volume. Quand toutes les images d'une
+  hauteur ne servent qu'un chapitre, le planificateur les compte lui-même ;
+  sinon, les images disputées deviennent plus chères et le volume est
+  replanifié, puis les images restées inutilisées redeviennent libres
+  quelques tours, et le meilleur plan sans doublon est retenu
+  (`LRPLAN_DEBUG=1` liste les illustrations restées sans image à chaque tour).
 - Le titre suivi d'une illustration sur la même page n'est pas un titre seul.
 
 `plan.py` écrit `layout/<jobname>.illus` (marqueur, fichier, hauteur, largeur,

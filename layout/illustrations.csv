@@ -1,12 +1,14 @@
 # Illustrations available to layout/plan.py.
 # file; height (% of the text block; 100 = a page of its own); width (full or half, centred);
 # main days; other compatible days (feast codes, space-separated; * = any feast,
-# END = end of the book or of a major part, PSAL and OR = next to the fixed psalter block)
+# END = end of the book or of a major part, PSAL and OR = next to the fixed psalter block);
+# optional flags: off = left out of the pool, notop = never at the top of a page (goes under
+# a text or a score)
 Chant/Deus_canticum_novum.png;34;full;PSAL F1 F2 F3 F4 F5 F6 F7;H4F1
 Chant/Divina_psalmodia.png;33;full;OR PSAL;F1 F2 F3 F4 F5 F6 F7
 Communs/Apotres.png;100;full;APEX Q6F5;APTP H1F5
 Communs/Apotres2.png;32;full;APEX APTP;0118 0222 0224 P7F1
-Communs/Confesseurs.png;30;full;COPO CONP;CODO COAB H2F6
+Communs/Confesseurs.png;30;full;COPO CONP;CODO COAB H2F6;off
 Communs/Dedicace.png;100;full;CDED 1109;1118 H2F6 H3F7
 Communs/Dedicace2.png;43;full;CDED 1109;1118 H2F6 H3F7
 Communs/Defunts.png;32;full;1102 ODEF;
@@ -66,8 +68,8 @@ Sanctoral/ND_Douleurs2.png;24;full;Q5F6b 0915;
 Sanctoral/Nativite_SJB.png;43;full;0624;0623 0627
 Sanctoral/Nativite_SJB2.png;100;full;0624;0623 0627
 Sanctoral/Nativite_Sainte_Vierge.png;41;full;0908;0726
-Sanctoral/Purification/Prophetesse_Anne.png;100;full;0702 0202;A3F6
-Sanctoral/Purification/Prophetesse_Anne_magnificat.png;43;full;0702 0202;A3F6
+Sanctoral/Visitation/Visitation.png;100;full;0702;A3F6
+Sanctoral/Visitation/Visitation_Magnificat.png;43;full;0702;A3F6
 Sanctoral/Purification/Simeon.png;100;full;0202;N1F1
 Sanctoral/Purification/Simeon2.png;43;full;0202;N1F1
 Sanctoral/Saint_Andre.png;22;full;1130;
@@ -117,7 +119,7 @@ Separateurs_Petits/Croix2.png;12;half;0503 0914 Q6F6;Q1F1 Q5F1
 Separateurs_Petits/Croix3.png;16;half;0503 0914 Q6F6;Q1F1 Q5F1
 Separateurs_Petits/Deo_gratias.png;20;half;END;
 Separateurs_Petits/Encens.png;13;half;0106;0105 E0B 0113
-Separateurs_Petits/Fleurs.png;14;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;CBMV MU *
+Separateurs_Petits/Fleurs.png;14;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;CBMV MU *;notop
 Separateurs_Petits/Geometrique1.png;9;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
 Separateurs_Petits/Geometrique2.png;7;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
 Separateurs_Petits/Geometrique3.png;9;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
@@ -126,10 +128,10 @@ Separateurs_Petits/Geometrique5.png;9;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1
 Separateurs_Petits/Geometrique6.png;12;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
 Separateurs_Petits/Geometrique7.png;10;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
 Separateurs_Petits/Geometrique8.png;11;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
-Separateurs_Petits/Geometrique9.png;23;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
+Separateurs_Petits/Geometrique9.png;23;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;off
 Separateurs_Petits/Lion_Agneau.png;6;half;P0F1 P3F1;1101 10H5F1
 Separateurs_Petits/Lys.png;15;half;MU 0319;CBMV CONP 0621
-Separateurs_Petits/M.png;12;half;CBMV CSMS;OPBM 0912
+Separateurs_Petits/M.png;12;half;CBMV CSMS;OPBM 0912;off
 Separateurs_Petits/Marie_Reine.png;16;half;0531b;CBMV CSMS 0815
 Separateurs_Petits/Martyrs.png;22;half;UMEX PMEX MRTP;
 Separateurs_Petits/Martyrs2.png;13;half;UMEX PMEX MRTP;

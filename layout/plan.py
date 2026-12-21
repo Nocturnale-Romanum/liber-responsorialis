@@ -288,6 +288,7 @@ class Segment:
         # rubric and the piece it introduces, and at the end of the segment
         # (before the fill glue of its \newpage)
         self.points = {}
+        self.points_top = {}  # the same when the illustration opens the page: not for the previous feast
         cur = None
         rubric = False
         for i, x in enumerate(nodes):
@@ -298,9 +299,10 @@ class Segment:
                 if kind == 'F':
                     code = feast_code(x[1])
                     self.points[i] = {cur, code} - {None}
+                    self.points_top[i] = {code}
                     cur = code
                 elif kind in 'SN' and cur and not rubric:
-                    self.points[i] = {cur}
+                    self.points[i] = self.points_top[i] = {cur}
                 if x[1].startswith('R:'):
                     rubric = True
             elif x[0] == 'B' and x[1] > STAFF:
@@ -312,7 +314,21 @@ class Segment:
             self.points[end] = {cur}
         self.end_point = end
         self.last_key = next((nodes[i][1] for i in reversed(self.markers) if nodes[i][1] != 'J'), None)
+        self.points_top[end] = set()
+        # points followed by two titles in a row: an illustration opening the
+        # page goes between them rather than above them
+        self.double_title = set()
+        for k in self.points:
+            titles = 0
+            for x in nodes[k:]:
+                if (x[0] == 'M' and x[1][0] == 'S') or (x[0] == 'B' and x[1] > STAFF):
+                    break
+                if x[0] == 'M' and x[1][0] in 'FN':
+                    titles += 1
+            if titles >= 2:
+                self.double_title.add(k)
         self.heights = {}  # point -> heights (% of the page) of the illustrations that may go there
+        self.heights_top = {}  # the same, at the top of a page
 
     def has_piece(self, a, b):
         """True if a piece starts in nodes[a:b]."""
@@ -449,19 +465,22 @@ def illus_height(geo, pct):
     return round(geo.vsize * pct / 100)
 
 
-def plan_segment(seg, geo, first_page, price={}):
+def plan_segment(seg, geo, first_page, price={}, budget={}):
     """Dynamic programming over page starts. Returns, for each parity of the
     last page, (cost, pages, final state).
 
-    A state is (start index, illustrated, page parity, lo): a page that ends
+    A state is (start index, illustrated, page parity, lo, used): a page that ends
     naturally forbids any \\newpage, or illustration, at the markers up to
     the point where TeX decided to break it (lo), since TeX would have
     broken there instead; `illustrated` is true if an illustration was put
     since the last piece started (no two illustrations in a row). A page
-    holds at most one illustration; `price` gives the extra cost of a
-    (point, height) pair (scarce images, see main)."""
+    holds at most one illustration, given as (point, height, top of the
+    page); `price` gives the extra cost of such a triple (scarce images, see
+    main), and `budget` the number of images of a height that serve this
+    segment only: the state also counts how many of them were used."""
     nodes = seg.nodes
-    start = (0, False, first_page % 2, 0)
+    tracked = sorted(budget)
+    start = (0, False, first_page % 2, 0, (0,) * len(tracked))
     best = {start: (0.0, 0, None, None, None, None, None)}
     results = {}
     cache = {}
@@ -484,8 +503,17 @@ def plan_segment(seg, geo, first_page, price={}):
         if state in done:
             continue
         done.add(state)
-        s, illustrated, par, lo = state
+        s, illustrated, par, lo, used = state
         cost, pages = best[state][:2]
+
+        def count(ins):
+            """The counts after this illustration, or None if over budget."""
+            if ins is None or ins[1] not in budget:
+                return used
+            j = tracked.index(ins[1])
+            if used[j] >= budget[ins[1]]:
+                return None
+            return used[:j] + (used[j] + 1,) + used[j + 1:]
 
         def push(nstate, c, forced, ins, e, nx):
             val = (cost + c, pages + 1, state, forced, ins, e, nx)
@@ -505,10 +533,10 @@ def plan_segment(seg, geo, first_page, price={}):
                 k = seg.end_point
             else:
                 k = next(j for j in range(s, len(nodes)) if nodes[j][0] not in 'GKP')
-            if (k > lo and FULL_PAGE in seg.heights.get(k, ())
-                    and price.get((k, FULL_PAGE), 0) < AWFUL):
-                push((s, True, 1 - par, 0), COSTS['page'] + bonus * geo.vsize + price.get((k, FULL_PAGE), 0),
-                     None, (k, FULL_PAGE), None, None)
+            ins = (k, FULL_PAGE, False)
+            if k > lo and FULL_PAGE in seg.heights.get(k, ()) and count(ins) is not None:
+                push((s, True, 1 - par, 0, count(ins)), COSTS['page'] + bonus * geo.vsize + price.get(ins, 0),
+                     None, ins, None, None)
         if final:
             continue
 
@@ -519,7 +547,11 @@ def plan_segment(seg, geo, first_page, price={}):
                 break
             if illustrated and not seg.has_piece(s, k):
                 continue
-            insertions += [(k, h) for h in seg.heights[k] if h != FULL_PAGE]
+            top = not any(x[0] == 'B' and x[1] + x[2] > 0 for x in nodes[s:k])
+            if top and k in seg.double_title:
+                continue
+            hs = seg.heights_top.get(k, ()) if top else seg.heights[k]
+            insertions += [(k, h, top) for h in hs if h != FULL_PAGE and count((k, h, top)) is not None]
         for ins in insertions:
             e0, nx0, nt0, gp0, fired0, on = built(s, None, ins)
             if ins is not None and not on:
@@ -556,7 +588,7 @@ def plan_segment(seg, geo, first_page, price={}):
                     nill = not seg.has_piece(k, e)
                 else:
                     nill = illustrated and not seg.has_piece(s, e)
-                push((nx, nill, 1 - par, nlo), c, forced, ins, e, nx)
+                push((nx, nill, 1 - par, nlo, count(ins)), c, forced, ins, e, nx)
     return best, results
 
 
@@ -573,11 +605,11 @@ def backtrack(best, final_state):
 
 
 def match_images(slots, bank):
-    """Give a distinct image to each slot (segment, point, height, days);
+    """Give a distinct image to each slot (segment, point, height, days, top of the page);
     returns {slot index: image index} and the unmatched slot indices
     (augmenting paths, slots and images in order)."""
-    cands = [[i for i, im in enumerate(bank) if im.pct == h and im.fits(days)]
-             for _, _, h, days in slots]
+    cands = [[i for i, im in enumerate(bank) if im.pct == h and im.fits(days, top)]
+             for _, _, h, days, top in slots]
     owner = {}
 
     def augment(j, seen):
@@ -655,10 +687,34 @@ def main():
             first = next((m for m in seg.markers if seg.nodes[m][1][0] == 'F'), None)
             if first in seg.points:
                 seg.points[first] |= set(run_of[i - 1].get('days', []))
+                seg.points_top[first] |= set(run_of[i - 1].get('days', []))
         for k, days in seg.points.items():
             hs = {im.pct for im in bank if im.fits(days)}
             if hs:
                 seg.heights[k] = hs
+                seg.heights_top[k] = {im.pct for im in bank if im.fits(seg.points_top[k], True)}
+
+    # heights whose images all serve a single segment: counted by the
+    # planner itself (plan_segment's budget)
+    serves = {j: set() for j in range(len(bank))}
+    for i in plan_units:
+        seg = units[i][1]
+        for k in seg.heights:
+            for j, im in enumerate(bank):
+                if im.fits(seg.points[k]) or im.fits(seg.points_top[k], True):
+                    serves[j].add(i)
+    budgets = {}
+    for i in plan_units:
+        mine = [j for j in serves if i in serves[j]]
+        budgets[i] = {h: n for h in {bank[j].pct for j in mine}
+                      for n in [sum(1 for j in mine if bank[j].pct == h)]
+                      if all(serves[j] == {i} for j in mine if bank[j].pct == h)}
+    for i in plan_units:
+        if budgets[i]:
+            n = 1
+            for v in budgets[i].values():
+                n *= v + 1
+            print(f'{seg_name(units[i][1]):24} counted heights {budgets[i]} ({n} states per start)', file=sys.stderr)
 
     def plan_all(price, memo):
         """Plan every segment in order: [(unit, first page, cost, pages)]."""
@@ -673,7 +729,7 @@ def main():
                 need = run_of[i + 1].get('parity')
             key = (i, page % 2, frozenset(price.get(i, {}).items()))
             if key not in memo:
-                best, results = plan_segment(seg, geo, page, price.get(i, {}))
+                best, results = plan_segment(seg, geo, page, price.get(i, {}), budgets[i])
                 cands = list(results.items())
                 if need is not None:
                     ok = [(p, r) for p, r in cands if (page + r[1]) % 2 == need]
@@ -691,34 +747,64 @@ def main():
     # a distinct image for each illustration: when the bank runs short, the
     # images wanted by the illustrations left without one get dearer (each
     # time twice as much as the last), and the volume is planned again; a
-    # (point, height) costs the price of its cheapest image
+    # (point, height, top) costs the price of its cheapest image. Once every
+    # illustration has an image, the images left unused are free again (their
+    # price may have gone up too far), or half as dear for those that go
+    # anywhere, for a few more rounds: the best plan where every illustration
+    # has an image wins
     raised = dict.fromkeys(range(len(bank)), 0.0)
     step = dict.fromkeys(range(len(bank)), PRICE_STEP)
     eligible = {}
     for i in plan_units:
         seg = units[i][1]
-        for k, hs in seg.heights.items():
-            for h in hs:
-                eligible[(i, k, h)] = [j for j, im in enumerate(bank) if im.pct == h and im.fits(seg.points[k])]
+        for k in seg.heights:
+            for top in (False, True):
+                days = seg.points_top[k] if top else seg.points[k]
+                for h in (seg.heights_top if top else seg.heights).get(k, ()):
+                    eligible[(i, k, h, top)] = [j for j, im in enumerate(bank)
+                                                if im.pct == h and im.fits(days, top)]
     memo = {}
-    for rnd in range(40):
+    found, after = None, 0
+    for rnd in range(60):
         price = {}
-        for (i, k, h), js in eligible.items():
+        for (i, k, h, top), js in eligible.items():
             v = min(raised[j] for j in js)
             if v:
-                price.setdefault(i, {})[(k, h)] = v
+                price.setdefault(i, {})[(k, h, top)] = v
         plans = plan_all(price, memo)
-        slots = [(i, ins[0], ins[1], units[i][1].points[ins[0]])
+        slots = [(i, ins[0], ins[1], (units[i][1].points_top if ins[2] else units[i][1].points)[ins[0]], ins[2])
                  for i, _, _, pages in plans for *_, ins in pages if ins]
         assigned, unmatched = match_images(slots, bank)
-        print(f'round {rnd}: {len(slots)} illustrations, {len(unmatched)} without an image', file=sys.stderr)
+        # the cost of the plan, without the prices
+        cost = sum(c for _, _, c, _ in plans) - sum(price.get(i, {}).get(ins, 0)
+                                                    for i, _, _, pages in plans for *_, ins in pages if ins)
+        print(f'round {rnd}: {len(slots)} illustrations, {len(unmatched)} without an image, '
+              f'cost {cost:.1f}', file=sys.stderr)
+        if os.environ.get('LRPLAN_DEBUG'):
+            for u in unmatched:
+                i, k, h, days, top = slots[u]
+                print(f'    {units[i][1].point_key(k)} {h}% top={top} {sorted(days)}', file=sys.stderr)
         if not unmatched:
-            break
-        for j in {j for u in unmatched for j in eligible[(slots[u][0],) + slots[u][1:3]]}:
+            if found is None or cost < found[0] - 1e-9:
+                found = (cost, plans, slots, assigned)
+            used = set(assigned.values())
+            lower = [j for j in raised if raised[j] and j not in used]
+            after += 1
+            if not lower or after > 8:
+                break
+            for j in lower:
+                if '*' in bank[j].days:
+                    raised[j] /= 2
+                    step[j] = max(raised[j], PRICE_STEP)
+                else:
+                    raised[j], step[j] = 0.0, PRICE_STEP
+            continue
+        for j in {j for u in unmatched for j in eligible[(slots[u][0],) + slots[u][1:3] + (slots[u][4],)]}:
             raised[j] += step[j]
             step[j] *= 2
-    else:
+    if found is None:
         sys.exit('could not give a distinct image to each illustration')
+    _, plans, slots, assigned = found
     image_of = {slots[j][:2]: bank[im] for j, im in assigned.items()}
 
     all_breaks = []
@@ -803,12 +889,15 @@ def main():
 
 
 class Image:
-    def __init__(self, file, pct, width, days):
+    def __init__(self, file, pct, width, days, flags=()):
         self.file, self.pct, self.width, self.days = file, pct, width, days
+        self.notop = 'notop' in flags
 
-    def fits(self, days):
+    def fits(self, days, top=False):
         """May illustrate a point that may take these days (EX: appendix
-        offices, like the feast itself)."""
+        offices, like the feast itself), at the top of a page or not."""
+        if top and self.notop:
+            return False
         days = days | {d.removeprefix('EX') for d in days}
         return bool(self.days & days) or '*' in self.days
 
@@ -821,8 +910,11 @@ def read_bank(path):
             line = line.strip()
             if not line or line.startswith('#'):
                 continue
-            file, pct, width, main, other = (x.strip() for x in line.split(';'))
-            bank.append(Image(file, int(pct), width, set(main.split()) | set(other.split())))
+            file, pct, width, main, other, *flags = (x.strip() for x in line.split(';'))
+            flags = ' '.join(flags).split()
+            if 'off' in flags:
+                continue
+            bank.append(Image(file, int(pct), width, set(main.split()) | set(other.split()), flags))
     return bank
 
 
