@@ -28,12 +28,13 @@ X:E:MRTPN2R3	Separateurs_Petits/Martyrs.png	7302086	half	251
 S:COPON3R1	Separateurs_Petits/Geometrique3.png	2987217	half	257
 S:CONPN2R3	Separateurs_Petits/Lys.png	4978695	half	266
 N:MU:1	Separateurs_Petits/Fleurs.png	4646782	half	271
-N:MU:3	Communs/Vierges.png	14604173	full	279
+N:MU:3	Communs/Vierges3.png	14272260	full	279
 S:CDEDN2R1	Separateurs_Petits/Geometrique3.png	2987217	half	286
 N:CDED:3	Communs/Dedicace2.png	14272260	full	290
-F:OPBM:2	Separateurs_Petits/Coeur_immacule.png	4314869	half	302
-N:ODEF:2	Separateurs_Rectangles/Sicut_Cervus.png	6970173	full	310
-S:ODEFN3R2	Communs/Defunts.png	10621217	full	314
+S:CBMVN2R3	Separateurs_Petits/Coeur_immacule.png	4314869	half	298
+S:CBMVN3R1	Sanctoral/Annonciation/Annonciation2.png	14272260	full	299
+S:OPBMR3	Separateurs_Petits/Ave.png	5642521	half	306
+N:ODEF:3	Communs/Defunts.png	10621217	full	313
 S:0806N3R2	Sanctoral/Transfiguration2.png	13940347	full	326
 S:0810N1R2	Separateurs_Petits/Geometrique4.png	2987217	half	329
 F:0815:1	Separateurs_Petits/Marie_Reine.png	5310608	half	337
