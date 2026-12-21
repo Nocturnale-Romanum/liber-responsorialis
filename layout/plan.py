@@ -57,6 +57,7 @@ AWFUL, INF_BAD, DEPLORABLE, EJECT = 0x3FFFFFFF, 10000, 100000, -10000
 ILLUS_SKIP = 6 * 65536
 FULL_PAGE = 100
 PRICE_STEP = 0.05  # first rise of the price of a scarce image
+REUSE_TIMES, REUSE_GAP = 4, 20  # a small ornament (reuse flag): up to 4 times, more than 20 pages apart
 
 
 def illus_nodes(h):
@@ -288,7 +289,7 @@ class Segment:
         # rubric and the piece it introduces, and at the end of the segment
         # (before the fill glue of its \newpage)
         self.points = {}
-        self.points_top = {}  # the same when the illustration opens the page: not for the previous feast
+        self.points_top = {}  # the same when it opens a left page: not for the previous feast
         cur = None
         rubric = False
         for i, x in enumerate(nodes):
@@ -328,7 +329,8 @@ class Segment:
             if titles >= 2:
                 self.double_title.add(k)
         self.heights = {}  # point -> heights (% of the page) of the illustrations that may go there
-        self.heights_top = {}  # the same, at the top of a page
+        self.heights_top = {}  # the same, at the top of a left page (top 2)
+        self.heights_topodd = {}  # the same, at the top of a right page (top 1)
 
     def has_piece(self, a, b):
         """True if a piece starts in nodes[a:b]."""
@@ -474,8 +476,10 @@ def plan_segment(seg, geo, first_page, price={}, budget={}):
     the point where TeX decided to break it (lo), since TeX would have
     broken there instead; `illustrated` is true if an illustration was put
     since the last piece started (no two illustrations in a row). A page
-    holds at most one illustration, given as (point, height, top of the
-    page); `price` gives the extra cost of such a triple (scarce images, see
+    holds at most one illustration, given as (point, height, top): top is 0
+    inside the page, 1 at the top of a right page, 2 at the top of a left
+    page, where the end of the previous feast is out of sight (no
+    illustration of it there); `price` gives the extra cost of such a triple (scarce images, see
     main), and `budget` the number of images of a height that serve this
     segment only: the state also counts how many of them were used."""
     nodes = seg.nodes
@@ -533,7 +537,7 @@ def plan_segment(seg, geo, first_page, price={}, budget={}):
                 k = seg.end_point
             else:
                 k = next(j for j in range(s, len(nodes)) if nodes[j][0] not in 'GKP')
-            ins = (k, FULL_PAGE, False)
+            ins = (k, FULL_PAGE, 0)
             if k > lo and FULL_PAGE in seg.heights.get(k, ()) and count(ins) is not None:
                 push((s, True, 1 - par, 0, count(ins)), COSTS['page'] + bonus * geo.vsize + price.get(ins, 0),
                      None, ins, None, None)
@@ -547,10 +551,12 @@ def plan_segment(seg, geo, first_page, price={}, budget={}):
                 break
             if illustrated and not seg.has_piece(s, k):
                 continue
-            top = not any(x[0] == 'B' and x[1] + x[2] > 0 for x in nodes[s:k])
+            top = 0 if any(x[0] == 'B' and x[1] + x[2] > 0 for x in nodes[s:k]) else 2 - par
             if top and k in seg.double_title:
                 continue
-            hs = seg.heights_top.get(k, ()) if top else seg.heights[k]
+            hs = (seg.heights[k], seg.heights_topodd, seg.heights_top)[top]
+            if top:
+                hs = hs.get(k, ())
             insertions += [(k, h, top) for h in hs if h != FULL_PAGE and count((k, h, top)) is not None]
         for ins in insertions:
             e0, nx0, nt0, gp0, fired0, on = built(s, None, ins)
@@ -604,25 +610,45 @@ def backtrack(best, final_state):
     return list(reversed(pages))
 
 
-def match_images(slots, bank):
-    """Give a distinct image to each slot (segment, point, height, days, top of the page);
-    returns {slot index: image index} and the unmatched slot indices
-    (augmenting paths, slots and images in order)."""
-    cands = [[i for i, im in enumerate(bank) if im.pct == h and im.fits(days, top)]
+def match_images(slots, bank, pages):
+    """Give an image to each slot (segment, point, height, days, top), on
+    pages[slot]: a distinct one, but a small ornament may serve REUSE_TIMES
+    times, more than REUSE_GAP pages apart. Returns {slot index: image
+    index} and the unmatched slot indices (augmenting paths, slots and images
+    in order)."""
+    cands = [[i for i, im in enumerate(bank) if im.pct == h and im.fits(days, top > 0)]
              for _, _, h, days, top in slots]
-    owner = {}
+    owners = {}  # image -> slots
+
+    def blockers(i, j):
+        """Slots holding image i that keep slot j from it."""
+        held = owners.get(i, [])
+        if not bank[i].reuse:
+            return list(held)
+        near = [v for v in held if abs(pages[v] - pages[j]) <= REUSE_GAP]
+        if not near and len(held) >= REUSE_TIMES:
+            return held[:1]
+        return near
 
     def augment(j, seen):
         for i in cands[j]:
             if i in seen:
                 continue
             seen.add(i)
-            if i not in owner or augment(owner[i], seen):
-                owner[i] = j
-                return True
+            bl = blockers(i, j)
+            if len(bl) > 1:
+                continue
+            if bl:
+                v = bl[0]
+                owners[i].remove(v)
+                if not augment(v, seen):
+                    owners[i].append(v)
+                    continue
+            owners.setdefault(i, []).append(j)
+            return True
         return False
     unmatched = [j for j in range(len(slots)) if not augment(j, set())]
-    return {j: i for i, j in owner.items()}, unmatched
+    return {j: i for i, js in owners.items() for j in js}, unmatched
 
 
 def main():
@@ -693,6 +719,7 @@ def main():
             if hs:
                 seg.heights[k] = hs
                 seg.heights_top[k] = {im.pct for im in bank if im.fits(seg.points_top[k], True)}
+                seg.heights_topodd[k] = {im.pct for im in bank if im.fits(days, True)}
 
     # heights whose images all serve a single segment: counted by the
     # planner itself (plan_segment's budget)
@@ -706,8 +733,9 @@ def main():
     budgets = {}
     for i in plan_units:
         mine = [j for j in serves if i in serves[j]]
+        # a small ornament: twice at most in a chapter (more than 20 pages apart)
         budgets[i] = {h: n for h in {bank[j].pct for j in mine}
-                      for n in [sum(1 for j in mine if bank[j].pct == h)]
+                      for n in [sum(2 if bank[j].reuse else 1 for j in mine if bank[j].pct == h)]
                       if all(serves[j] == {i} for j in mine if bank[j].pct == h)}
     for i in plan_units:
         if budgets[i]:
@@ -758,11 +786,11 @@ def main():
     for i in plan_units:
         seg = units[i][1]
         for k in seg.heights:
-            for top in (False, True):
-                days = seg.points_top[k] if top else seg.points[k]
-                for h in (seg.heights_top if top else seg.heights).get(k, ()):
+            for top in (0, 1, 2):
+                days = seg.points_top[k] if top == 2 else seg.points[k]
+                for h in (seg.heights, seg.heights_topodd, seg.heights_top)[top].get(k, ()):
                     eligible[(i, k, h, top)] = [j for j, im in enumerate(bank)
-                                                if im.pct == h and im.fits(days, top)]
+                                                if im.pct == h and im.fits(days, top > 0)]
     memo = {}
     found, after = None, 0
     for rnd in range(60):
@@ -772,9 +800,14 @@ def main():
             if v:
                 price.setdefault(i, {})[(k, h, top)] = v
         plans = plan_all(price, memo)
-        slots = [(i, ins[0], ins[1], (units[i][1].points_top if ins[2] else units[i][1].points)[ins[0]], ins[2])
-                 for i, _, _, pages in plans for *_, ins in pages if ins]
-        assigned, unmatched = match_images(slots, bank)
+        slots, slot_pages = [], []
+        for i, first, _, pages in plans:
+            for p, (*_, ins) in enumerate(pages, first):
+                if ins:
+                    days = (units[i][1].points_top if ins[2] == 2 else units[i][1].points)[ins[0]]
+                    slots.append((i, ins[0], ins[1], days, ins[2]))
+                    slot_pages.append(p)
+        assigned, unmatched = match_images(slots, bank, slot_pages)
         # the cost of the plan, without the prices
         cost = sum(c for _, _, c, _ in plans) - sum(price.get(i, {}).get(ins, 0)
                                                     for i, _, _, pages in plans for *_, ins in pages if ins)
@@ -793,7 +826,7 @@ def main():
             if not lower or after > 8:
                 break
             for j in lower:
-                if '*' in bank[j].days:
+                if '*' in bank[j].days or bank[j].reuse:
                     raised[j] /= 2
                     step[j] = max(raised[j], PRICE_STEP)
                 else:
@@ -892,6 +925,7 @@ class Image:
     def __init__(self, file, pct, width, days, flags=()):
         self.file, self.pct, self.width, self.days = file, pct, width, days
         self.notop = 'notop' in flags
+        self.reuse = 'reuse' in flags
 
     def fits(self, days, top=False):
         """May illustrate a point that may take these days (EX: appendix

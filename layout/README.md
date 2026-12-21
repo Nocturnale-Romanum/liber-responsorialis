@@ -37,7 +37,8 @@ demi-largeur centrée), jours principaux et autres jours compatibles (codes de
 fête ; `*` = n'importe quelle fête, `END` = fin de l'ouvrage ou d'une partie
 majeure, `PSAL` et `OR` = à côté du bloc fixe du psautier, voir `days` et
 `part_ends` dans la configuration) et, au besoin, des drapeaux : `off` (hors
-du pool), `notop` (jamais en haut de page : va sous un texte ou une partition). Aucune n'est obligatoire : `plan.py` en
+du pool), `notop` (jamais en haut de page : va sous un texte ou une partition),
+`reuse` (petit ornement : jusqu'à 4 fois, à plus de 20 pages d'intervalle). Aucune n'est obligatoire : `plan.py` en
 place une là où elle améliore la mise en page, avec un bonus minime
 proportionnel à sa hauteur (`illustration_per_pt`), qui la préfère à un blanc
 à coût égal. Une page pleine paie le coût d'une page.
@@ -47,10 +48,11 @@ proportionnel à sa hauteur (`illustration_per_pt`), qui la préfère à un blan
   répons de la fête (pas entre une rubrique et la pièce qu'elle introduit), à
   la fin d'un chapitre ; une page pleine, entre deux pages.
 - Jamais deux illustrations sans un répons entre elles ; au plus une par page.
-- En haut de page, une illustration n'est plus celle de la fête précédente
-  (elle se lirait comme celle de la suivante), et elle ne précède pas deux
-  titres à la suite : elle va alors entre eux.
-- Une image ne sert qu'une fois par volume. Quand toutes les images d'une
+- En haut d'une page de gauche, une illustration n'est pas celle de la fête
+  précédente (dont la fin est hors de vue : elle se lirait comme celle de la
+  suivante) ; en haut de toute page, elle ne précède pas deux titres à la
+  suite : elle va alors entre eux.
+- Une image ne sert qu'une fois par volume, sauf un petit ornement (`reuse`). Quand toutes les images d'une
   hauteur ne servent qu'un chapitre, le planificateur les compte lui-même ;
   sinon, les images disputées deviennent plus chères et le volume est
   replanifié, puis les images restées inutilisées redeviennent libres

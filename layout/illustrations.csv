@@ -3,7 +3,7 @@
 # main days; other compatible days (feast codes, space-separated; * = any feast,
 # END = end of the book or of a major part, PSAL and OR = next to the fixed psalter block);
 # optional flags: off = left out of the pool, notop = never at the top of a page (goes under
-# a text or a score)
+# a text or a score), reuse = may serve up to 4 times, more than 20 pages apart (small ornaments)
 Chant/Deus_canticum_novum.png;34;full;PSAL F1 F2 F3 F4 F5 F6 F7;H4F1
 Chant/Divina_psalmodia.png;33;full;OR PSAL;F1 F2 F3 F4 F5 F6 F7
 Communs/Apotres.png;100;full;APEX Q6F5;APTP H1F5
@@ -104,39 +104,39 @@ Sanctoral/Toussaint/Toussaint1.png;43;full;1101;1031 1103 1105 1106
 Sanctoral/Toussaint/Toussaint2.png;33;full;1101;1031 1103 1105 1106
 Sanctoral/Transfiguration.png;100;full;0806;Q2F1 Q1F7
 Sanctoral/Transfiguration2.png;42;full;0806;Q2F1 Q1F7
-Separateurs_Petits/Agneau.png;12;half;P0F1 H1F5;P3F1 Q6F5
-Separateurs_Petits/Ange.png;17;half;0929 1002;0508 0324 1024
-Separateurs_Petits/Ange2.png;13;half;0929 1002;0508 1225
-Separateurs_Petits/Ave.png;17;half;0325 CBMV;CSMS OPBM 1007 0912
-Separateurs_Petits/ChiRho.png;13;half;10H5F1 N2;P0F1 E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1
-Separateurs_Petits/ChiRho1.png;9;half;10H5F1 N2;P0F1 E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1
-Separateurs_Petits/ChiRho3.png;9;half;10H5F1 N2;P0F1 E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1
-Separateurs_Petits/Coeur_immacule.png;13;half;0822;CSMS CBMV
+Separateurs_Petits/Agneau.png;12;half;P0F1 H1F5;P3F1 Q6F5;reuse
+Separateurs_Petits/Ange.png;17;half;0929 1002;0508 0324 1024;reuse
+Separateurs_Petits/Ange2.png;13;half;0929 1002;0508 1225;reuse
+Separateurs_Petits/Ave.png;17;half;0325 CBMV;CSMS OPBM 1007 0912;reuse
+Separateurs_Petits/ChiRho.png;13;half;10H5F1 N2;P0F1 E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;reuse
+Separateurs_Petits/ChiRho1.png;9;half;10H5F1 N2;P0F1 E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;reuse
+Separateurs_Petits/ChiRho3.png;9;half;10H5F1 N2;P0F1 E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;reuse
+Separateurs_Petits/Coeur_immacule.png;13;half;0822;CSMS CBMV;reuse
 Separateurs_Petits/Coeurs_unis.png;35;half;H2F6 0822;
-Separateurs_Petits/Coeurs_unis2.png;17;half;H2F6 0822;
+Separateurs_Petits/Coeurs_unis2.png;17;half;H2F6 0822;;reuse
 Separateurs_Petits/Croix.png;28;half;0503 0914 Q6F6;Q1F1 Q5F1
-Separateurs_Petits/Croix2.png;12;half;0503 0914 Q6F6;Q1F1 Q5F1
-Separateurs_Petits/Croix3.png;16;half;0503 0914 Q6F6;Q1F1 Q5F1
+Separateurs_Petits/Croix2.png;12;half;0503 0914 Q6F6;Q1F1 Q5F1;reuse
+Separateurs_Petits/Croix3.png;16;half;0503 0914 Q6F6;Q1F1 Q5F1;reuse
 Separateurs_Petits/Deo_gratias.png;20;half;END;
-Separateurs_Petits/Encens.png;13;half;0106;0105 E0B 0113
-Separateurs_Petits/Fleurs.png;14;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;CBMV MU *;notop
-Separateurs_Petits/Geometrique1.png;9;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
-Separateurs_Petits/Geometrique2.png;7;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
-Separateurs_Petits/Geometrique3.png;9;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
-Separateurs_Petits/Geometrique4.png;9;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
-Separateurs_Petits/Geometrique5.png;9;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
-Separateurs_Petits/Geometrique6.png;12;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
-Separateurs_Petits/Geometrique7.png;10;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
-Separateurs_Petits/Geometrique8.png;11;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*
+Separateurs_Petits/Encens.png;13;half;0106;0105 E0B 0113;reuse
+Separateurs_Petits/Fleurs.png;14;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;CBMV MU *;notop reuse
+Separateurs_Petits/Geometrique1.png;9;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
+Separateurs_Petits/Geometrique2.png;7;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
+Separateurs_Petits/Geometrique3.png;9;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
+Separateurs_Petits/Geometrique4.png;9;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
+Separateurs_Petits/Geometrique5.png;9;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
+Separateurs_Petits/Geometrique6.png;12;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
+Separateurs_Petits/Geometrique7.png;10;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
+Separateurs_Petits/Geometrique8.png;11;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
 Separateurs_Petits/Geometrique9.png;23;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;off
-Separateurs_Petits/Lion_Agneau.png;6;half;P0F1 P3F1;1101 10H5F1
-Separateurs_Petits/Lys.png;15;half;MU 0319;CBMV CONP 0621
-Separateurs_Petits/M.png;12;half;CBMV CSMS;OPBM 0912;off
-Separateurs_Petits/Marie_Reine.png;16;half;0531b;CBMV CSMS 0815
+Separateurs_Petits/Lion_Agneau.png;6;half;P0F1 P3F1;1101 10H5F1;reuse
+Separateurs_Petits/Lys.png;15;half;MU 0319;CBMV CONP 0621;reuse
+Separateurs_Petits/M.png;12;half;CBMV CSMS;OPBM 0912;off reuse
+Separateurs_Petits/Marie_Reine.png;16;half;0531b;CBMV CSMS 0815;reuse
 Separateurs_Petits/Martyrs.png;22;half;UMEX PMEX MRTP;
-Separateurs_Petits/Martyrs2.png;13;half;UMEX PMEX MRTP;
-Separateurs_Petits/Oeil.png;18;half;H1F1;
-Separateurs_Petits/Palmier.png;14;half;CBMV;1208 MU
+Separateurs_Petits/Martyrs2.png;13;half;UMEX PMEX MRTP;;reuse
+Separateurs_Petits/Oeil.png;18;half;H1F1;;reuse
+Separateurs_Petits/Palmier.png;14;half;CBMV;1208 MU;reuse
 Separateurs_Petits/Pax.png;23;half;1225 P1F1;P0F3
 Separateurs_Petits/Pax_Vobis.png;20;half;P1F1 P0F3;P0F1
 Separateurs_Petits/Pax_Vobis_2.png;25;half;P1F1 P0F3;P0F1
