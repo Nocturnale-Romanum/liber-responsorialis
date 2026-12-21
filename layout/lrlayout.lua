@@ -9,7 +9,8 @@
 --    its lines of score, as long as their baselines are at most
 --    lrlayout.maxpitch apart, around its scores and above its titles
 --    (lrlayout.titleroom); the rest goes to the bottom of the page, and
---    nothing else (rubrics, titles) is stretched.
+--    nothing else (rubrics, titles) is stretched. An illustration that opens
+--    a page is centred in the space between the top of the page and the next box.
 -- 4. Page style: a level 1 or 2 feast whose title opens a page gets an empty
 --    page style (no running head). Takes effect on the next compilation.
 -- 5. Dump: every page's vertical list is written to <jobname>.lrdump, which
@@ -295,6 +296,31 @@ local function aerate(head, size)
   node.insert_after(head, node.tail(head), fill)
 end
 
+-- an illustration that opens a page is centred in the space above the next box
+local function centretop(head)
+  local first
+  for n in node.traverse(head) do
+    if n.id == HLIST or n.id == VLIST or n.id == RULE then
+      if first then
+        local gap = 0
+        for m in node.traverse(first.next) do
+          if m == n then break end
+          if m.id == GLUE then gap = gap + m.width elseif m.id == KERN then gap = gap + m.kern end
+        end
+        if gap <= 0 then return head end
+        local down, up = node.new(KERN), node.new(KERN)
+        down.kern, up.kern = gap // 2, -(gap // 2)
+        head = node.insert_before(head, first, down)
+        node.insert_after(head, first, up)
+        return head
+      end
+      if n.id ~= VLIST or not isillus(n) then return head end
+      first = n
+    end
+  end
+  return head
+end
+
 -- multicols and paracol install their own output routine (multicols runs it
 -- with \outputpenalty -10000 to take the partial page): only LaTeX's own
 -- routine ships pages
@@ -312,6 +338,7 @@ local function preoutput(head, groupcode, size, packtype, maxdepth)
     local top = feastattop(head)
     if top then L.newtop[top] = true end
     aerate(head, size)
+    head = centretop(head)
   end
   return head
 end
