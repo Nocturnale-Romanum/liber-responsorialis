@@ -387,7 +387,8 @@ def orphan_title(seg, start, end, ins=None):
         if x[0] == 'M' and x[1][0] == 'S':
             return True
         if x[0] == 'B':
-            return True
+            # a page of illustration (compiled volume) follows a complete feast
+            return 'I' not in x[3]
     return False
 
 
