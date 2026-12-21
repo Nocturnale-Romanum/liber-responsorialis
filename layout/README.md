@@ -94,3 +94,44 @@ des lignes de gregorio viennent du `.gaux`. Le script :
    affiche le rapport (`report.py … -v` pour le détail des tournes).
 
 À refaire après toute modification des partitions ou du texte.
+
+## Procédure complète sans surveillance
+
+```sh
+nohup layout/fullbuild.sh sanctorale > /dev/null 2>&1 &   # ou temporale
+```
+
+Options : `--cost N` (coût de page ; 35 pour le LRT, 80 pour le LRS par
+défaut), `--nr DIR` (clone de nocturnale-romanum, par défaut
+`../liber-responsorialis/nocturnale-romanum`), `--dir DIR` (dossier de
+compilation, par défaut `~/lr-build/<volume>-<date>`), `--seed DIR` (compilation
+précédente dont le `.aux` et le `.gaux` amorcent les compilations ; par défaut la
+plus récente de `~/lr-build`), `--no-pull`, `--commit`.
+
+Le script, environ 3 h 30 pour le LRS :
+
+1. met à jour nocturnale-romanum (`git pull --rebase`) et lr (si la branche a un
+   amont) ; seul ce qui est commité est compilé (`git archive HEAD`) ;
+2. prépare une copie neuve : lr + `nocturnale-romanum/gabc`, `[autocompile]`,
+   « Charis SIL » si la police « Charis » n'est pas installée, lien vers
+   `illustrations/` ;
+3. compile deux fois normalement (hauteurs du `.gaux` et étiquettes à jour :
+   indispensable dès que partitions, lettrines ou macros ont changé) ;
+4. mesure et planifie, au moins deux tours, jusqu'à quatre tant que les renvois
+   changent (`refchanges.txt`) ;
+5. compile trois fois ; une compilation tuée (manque de mémoire : `.aux` vide,
+   « File ended within \read ») est relancée une fois avec le `.aux` d'avant ;
+6. écrit `rapport.txt` : pages, blocs fixes (pages des étiquettes `lr…01`, `20`,
+   `30`, `40`, `90`, à comparer à `layout/<jobname>.json`), fin de `plan.out`,
+   plan contre réel (`checkplan.py` : aucun marqueur E ou F ni aucune
+   illustration ne doit avoir changé de page ; quelques S d'une page sont
+   inoffensifs), tournes (`report.py -v`), NABC qui dépasse dans la marge
+   (`nabc_margin.py`, demande PyMuPDF : `pip install pymupdf` ou
+   `LRVENV=<venv>`), rubriques changées par les renvois ;
+7. copie `layout/<jobname>.breaks`, `.illus` et le PDF dans lr ; avec
+   `--commit`, commite les deux premiers sur la branche courante.
+
+Il attend qu'aucune autre LuaLaTeX ne tourne avant chaque compilation. Le
+suivi est dans `<dossier>/fullbuild.log`, chaque compilation dans
+`pre1.out`, `measure1.out`, `pass1.out`… Un dossier fait environ 150 Mo :
+supprimer les anciens de `~/lr-build`, en gardant le dernier comme amorce.
