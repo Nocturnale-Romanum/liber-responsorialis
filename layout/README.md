@@ -106,7 +106,9 @@ défaut), `--nr DIR` (clone de nocturnale-romanum, par défaut
 `../liber-responsorialis/nocturnale-romanum`), `--dir DIR` (dossier de
 compilation, par défaut `~/lr-build/<volume>-<date>`), `--seed DIR` (compilation
 précédente dont le `.aux` et le `.gaux` amorcent les compilations ; par défaut la
-plus récente de `~/lr-build`), `--no-pull`, `--commit`.
+plus récente de `~/lr-build`), `--no-pull`, `--commit`, `--skip-pre` (pas de
+compilations préalables : reprendre avec le `.aux` et le `.gaux` à jour d'une
+compilation qui a échoué plus loin).
 
 Le script, environ 3 h 30 pour le LRS :
 

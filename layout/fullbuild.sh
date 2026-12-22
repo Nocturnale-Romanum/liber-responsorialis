@@ -12,6 +12,8 @@
 #                 (default: the latest ~/lr-build/<volume>-*)
 #   --no-pull     do not update the repositories
 #   --commit      commit the new layout/<job>.breaks and .illus in lr
+#   --skip-pre    no normal compilations first: the seed's .aux and .gaux must
+#                 be up to date with the scores (e.g. a build that failed later)
 # Run it detached: nohup layout/fullbuild.sh sanctorale > /dev/null 2>&1 &
 # Progress: <build dir>/fullbuild.log ; result: <build dir>/rapport.txt
 set -u
@@ -20,13 +22,13 @@ vol=${1:-}
 case "$vol" in
   temporale) job=liber-responsorialis_temporale; m=lrt-measure; cost=35 ;;
   sanctorale) job=liber-responsorialis_sanctorale; m=lrs-measure; cost=80 ;;
-  *) sed -n '2,17p' "$0"; exit 1 ;;
+  *) sed -n '2,19p' "$0"; exit 1 ;;
 esac
 shift
 nr="$lr/../liber-responsorialis/nocturnale-romanum"
 B="$HOME/lr-build/$vol-$(date +%Y%m%d-%H%M)"
 seed=$(ls -d "$HOME/lr-build/$vol-"* 2>/dev/null | tail -1)
-pull=1; commit=0
+pull=1; commit=0; pre=1
 while [ $# -gt 0 ]; do
   case "$1" in
     --cost) cost=$2; shift ;;
@@ -35,6 +37,7 @@ while [ $# -gt 0 ]; do
     --seed) seed=$2; shift ;;
     --no-pull) pull=0 ;;
     --commit) commit=1 ;;
+    --skip-pre) pre=0 ;;
     *) echo "unknown option $1" >&2; exit 1 ;;
   esac
   shift
@@ -52,12 +55,15 @@ waitfree() {
 }
 
 # a compilation that died (out of memory) leaves an empty or truncated .aux
-compile() { # name of the log, then the arguments of lualatex
-  out=$1; shift
+# (the measure prints no "Output written": check that the PDF is complete)
+compile() { # name of the log, job name, then the arguments of lualatex
+  out=$1; name=$2; shift 2
   waitfree
   say "lualatex $* > $out"
+  touch "$B/.start"
   lualatex -interaction=nonstopmode "$@" > "$B/$out" 2>&1
-  grep -q 'Output written' "$B/$out" && ! grep -q 'File ended within' "$B/$out"
+  [ "$B/$name.pdf" -nt "$B/.start" ] && pdfinfo "$B/$name.pdf" > /dev/null 2>&1 &&
+    [ -s "$B/$name.aux" ] && ! grep -q 'File ended within' "$B/$out"
 }
 
 # 1. repositories
@@ -88,8 +94,13 @@ if [ -n "$seed" ] && [ "$seed" != "$B" ] && [ -s "$seed/$job.aux" ]; then
 fi
 
 # 3. two normal compilations: line heights (.gaux) and labels (.aux)
-compile pre1.out "$job" || say "WARNING: pre1 failed"
-compile pre2.out "$job" || die "pre2 failed (see pre2.out)"
+if [ $pre = 1 ]; then
+  compile pre1.out "$job" "$job" || say "WARNING: pre1 failed"
+  compile pre2.out "$job" "$job" || die "pre2 failed (see pre2.out)"
+else
+  [ -s "$job.aux" ] && [ -s "$job.gaux" ] || die "--skip-pre needs the .aux and .gaux of a seed"
+  say "skipping the two normal compilations: .aux and .gaux of the seed"
+fi
 
 # 4. measure and plan, while the planned page numbers change the references
 plan() {
@@ -103,7 +114,7 @@ round=1
 while :; do
   cp -f "$job.gaux" $m.gaux
   [ -f $m.lrdump ] && cp -f $m.lrdump $m.lrdump.previous
-  compile measure$round.out -jobname=$m "\\def\\lrmeasure{}\\input{$job}" || die "measure failed"
+  compile measure$round.out $m -jobname=$m "\\def\\lrmeasure{}\\input{$job}" || die "measure failed"
   if [ -f $m.lrdump.previous ]; then
     echo "round $round" >> refchanges.txt
     python3 layout/refs.py diff $m.lrdump.previous $m.lrdump >> refchanges.txt
@@ -122,10 +133,10 @@ rm -f $m-refs.aux.new
 python3 layout/refs.py write "$job.aux" $m.lrpages "$job.aux.new" && mv -f "$job.aux.new" "$job.aux"
 for pass in 1 2 3; do
   cp -f "$job.aux" "$job.aux.before$pass"
-  if ! compile pass$pass.out "$job"; then
+  if ! compile pass$pass.out "$job" "$job"; then
     say "pass $pass died: retrying once"
     cp -f "$job.aux.before$pass" "$job.aux"
-    compile pass$pass.out "$job" || die "pass $pass failed twice (see pass$pass.out)"
+    compile pass$pass.out "$job" "$job" || die "pass $pass failed twice (see pass$pass.out)"
   fi
 done
 
