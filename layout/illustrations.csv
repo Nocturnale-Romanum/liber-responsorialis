@@ -1,184 +1,430 @@
-# Illustrations available to layout/plan.py.
+# Illustrations available to layout/plan.py: the Pustet engravings (Pustet_Breviary_Engravings,
+# reduced in illustrations/ by layout/reduce_illustrations.py).
 # file; height (% of the text block; 100 = a page of its own); width (full or half, centred);
 # main days; other compatible days (feast codes, space-separated; * = any feast,
 # END = end of the book or of a major part, PSAL and OR = next to the fixed psalter block);
 # optional flags: off = left out of the pool, notop = never at the top of a page (goes under
-# a text or a score), reuse = may serve up to 4 times, more than 20 pages apart (small ornaments)
-Chant/Deus_canticum_novum.png;34;full;PSAL F1 F2 F3 F4 F5 F6 F7;H4F1
-Chant/Divina_psalmodia.png;33;full;OR PSAL;F1 F2 F3 F4 F5 F6 F7
-Communs/Apotres.png;100;full;APEX Q6F5;APTP H1F5
-Communs/Apotres2.png;32;full;APEX APTP;0118 0222 0224 P7F1
-Communs/Confesseurs.png;30;full;COPO CONP;CODO COAB H2F6;off
-Communs/Dedicace.png;100;full;CDED 1109;1118 H2F6 H3F7
-Communs/Dedicace2.png;43;full;CDED 1109;1118 H2F6 H3F7
-Communs/Defunts.png;32;full;1102 ODEF;
-Communs/Femmes.png;32;full;MU;0121 0430 0529 0722 1008 1015 1119
-Communs/Martyrs_instruments.png;32;full;PMEX UMEX MRTP;
-Communs/Vierges.png;44;full;MU 1121;CBMV
-Communs/Vierges2.png;100;full;MU 0815;0814 0818 CBMV
-Communs/Vierges3.png;43;full;MU 0815;0814 0818 CBMV
-Ecriture/Actes/Actes_imposition_mains.png;32;full;P1F2 P1F3 P1F4 P1F5 P1F6 P1F7;1226 0611
-Ecriture/Episodes_Evangile/Euntes_in_mundum.png;32;full;P5F5 APEX;P6F1 APTP 1203
-Ecriture/Episodes_Evangile/Fiancailles.png;100;full;P2F4 0319;1224 E1F1
-Ecriture/Episodes_Evangile/Fiancailles2.png;44;full;P2F4 0319;1224 E1F1
-Ecriture/Episodes_Evangile/Guerisons_enfants.png;44;full;E2F1 5GF5 11H1F1;1102 ODEF
-Ecriture/Episodes_Evangile/Laissez_venir_a_moi.png;42;full;0827 0131;0515
-Ecriture/Episodes_Evangile/Madeleine_pieds_Jesus.png;43;full;0722;Q5F5 09H3F6
-Ecriture/Episodes_Evangile/Pasteur.png;100;full;P2F1 0629;0118 0222 COPO
-Ecriture/Episodes_Evangile/Pasteur2.png;43;full;P2F1 0629;0118 0222 COPO
-Ecriture/Episodes_Evangile/Recouvrement.png;100;full;E1F1;E1F1B
-Ecriture/Episodes_Evangile/Recouvrement2.png;44;full;E1F1;E1F1B
-Ecriture/Genese/Noe.png;29;full;6GF1;6GF2 6GF3 6GF4 6GF5 6GF6 6GF7
-Ecriture/Job/Job.png;44;full;09H1F1;09H1F2 09H1F3 09H1F4 09H1F5 09H1F6 09H1F7 ODEF
-Ecriture/Prophetes_et_Apocalypse/Agneau.png;32;full;P3F1;P3F2 P3F3 P3F4 P3F5 P3F6 P3F7 1101 1228
-Ecriture/Prophetes_et_Apocalypse/Christ_Roi.png;100;full;10H5F1;A1F1 11H1F1 1102
-Ecriture/Prophetes_et_Apocalypse/Dominus Deus exercituum.png;33;full;A1F1;A1F2 A1F3 A1F4 A1F5 A1F6 A1F7 H1F1
-Ecriture/Prophetes_et_Apocalypse/Hierarchie_Celeste.png;35;full;0929 0508;1002 0324 1024
-Ecriture/Prophetes_et_Apocalypse/Vierge_apocalypse.png;32;full;0815 1208;1215 0531b
-Ecriture/Rois/David1.png;100;full;PSAL F1 F2 F3 F4 F5 F6 F7;H4F1
-Ecriture/Rois/David2.png;100;full;PSAL OR;F1 F2 F3 F4 F5 F6 F7 H4F1
-Ecriture/Rois/Jesse.png;100;full;A4F1 0908;1208 1224 1225 0816
-Ecriture/Rois/Salomon_Abner.png;44;full;A1F1 10H5F1 H1F2 H1F3 H1F4 H3F7 H4F1 H4F2 H4F3 H4F4 H4F5 H4F6 H4F7;11H1F1 1102 ODEF
-Ecriture/Rois/Samuel.png;32;full;H1F2 H1F3 H1F4;H4F1
-Ecriture/Sagesse/Sagesse.png;28;full;08H1F1;08H1F2 08H1F3 08H1F4 08H1F5 08H1F6 08H1F7 CDED 1109 CODO
-Eucharistie/Cene.png;100;full;Q6F5 H1F5;
-Eucharistie/Cene2.png;32;full;Q6F5 H1F5;
-Eucharistie/Cene3.png;43;full;Q6F5 H1F5;
-Eucharistie/Ecce_Panis.png;43;full;H1F5;Q6F5
-Eucharistie/Ecce_panis_angelorum.png;32;full;H1F5;Q6F5
-Eucharistie/Precieux_Sang.png;27;full;0701;Q6F6 H2F6
-Eucharistie/Precieux_Sang2.png;32;full;0701;Q6F6 H2F6
-Eucharistie/Procession.png;100;full;H1F5;
-Sacrements/Confirmation.png;32;full;P7F1;P7F2 P7F3 P7F4 P7F5 P7F6 P7F7
-Sacrements/Sacrements.png;100;full;H1F5;Q6F7 0701
-Sainte_Vierge/Assomption.png;100;full;0815;0814 0818
-Sainte_Vierge/Coeur_immacule.png;100;full;0822;CSMS
-Sainte_Vierge/Couronnement_Marie.png;43;full;0815 0531b;0818 1007
-Sainte_Vierge/Mediatrice.png;44;full;1208;1209 1210 1212 1214 1215 0211
-Sainte_Vierge/Regina_Saba.png;100;full;0106;0105 E0B 0113
-Sainte_Vierge/Reine.png;32;full;0531b;0815 CBMV
-Sanctoral/Annonciation/Annonciation.png;100;full;0325;A3F4 0324 CBMV
-Sanctoral/Annonciation/Annonciation2.png;43;full;0325;A3F4 0324 CBMV
-Sanctoral/Annonciation/Et Verbum caro.png;32;full;0325;A3F4 0324 1225
-Sanctoral/Conversion_saint_Paul.png;32;full;0125;0630
-Sanctoral/Invention_Sainte_Croix.png;32;full;0503;0914
-Sanctoral/Multiplication_pains.png;100;full;Q4F1;H1F5
-Sanctoral/ND_Douleurs.png;23;full;Q5F6b 0915;
-Sanctoral/ND_Douleurs2.png;24;full;Q5F6b 0915;
-Sanctoral/Nativite_SJB.png;43;full;0624;0623 0627
-Sanctoral/Nativite_SJB2.png;100;full;0624;0623 0627
-Sanctoral/Nativite_Sainte_Vierge.png;41;full;0908;0726
-Sanctoral/Visitation/Visitation.png;100;full;0702;A3F6
-Sanctoral/Visitation/Visitation_Magnificat.png;43;full;0702;A3F6
-Sanctoral/Purification/Simeon.png;100;full;0202;N1F1
-Sanctoral/Purification/Simeon2.png;43;full;0202;N1F1
-Sanctoral/Saint_Andre.png;22;full;1130;
-Sanctoral/Saint_Barthelemy.png;21;full;0824;
-Sanctoral/Saint_Etienne.png;22;full;1226;0102 0803
-Sanctoral/Saint_Jacques.png;23;full;0725;0724
-Sanctoral/Saint_Jean.png;21;full;1227;0103 0506 EVEX
-Sanctoral/Saint_Joachim.png;22;full;0816;
-Sanctoral/Saint_Joseph.png;100;full;0319;P2F4 0501b
-Sanctoral/Saint_Joseph_Patronage.png;32;full;P2F4;0319
-Sanctoral/Saint_Joseph_mort.png;42;full;0319;P2F4
-Sanctoral/Saint_Laurent.png;23;full;0810;
-Sanctoral/Saint_Louis.png;22;full;0825;
-Sanctoral/Saint_Luc.png;23;full;1018;EVEX
-Sanctoral/Saint_Marc.png;23;full;0425;EVEX
-Sanctoral/Saint_Matthias.png;23;full;0224;0224b
-Sanctoral/Saint_Matthias2.png;33;full;0224;0224b
-Sanctoral/Saint_Matthieu.png;22;full;0921;EVEX
-Sanctoral/Saint_Philippe_Neri.png;22;full;0526;
-Sanctoral/Saint_Pierre.png;23;full;0629 0118 0222 0801;0704 0706 1118
-Sanctoral/Saint_Rosaire.png;32;full;1007;
-Sanctoral/Saint_Thomas.png;23;full;1221;
-Sanctoral/Sainte_Anne.png;22;full;0726;
-Sanctoral/Sainte_Madeleine_horiz.png;45;full;0722;
-Sanctoral/Sainte_Madeleine_vert.png;100;full;0722;
-Sanctoral/Saints_Innocents.png;32;full;1228;0104
-Sanctoral/Saints_Philippe_Jacques.png;23;full;0501;
-Sanctoral/Saints_Pierre_Paul.png;22;full;0629;0704 0706 1118
-Sanctoral/Saints_Simon_Jude.png;22;full;1028;1027
-Sanctoral/Toussaint/Toussaint.png;100;full;1101;1031 1103 1105 1106
-Sanctoral/Toussaint/Toussaint1.png;43;full;1101;1031 1103 1105 1106
-Sanctoral/Toussaint/Toussaint2.png;33;full;1101;1031 1103 1105 1106
-Sanctoral/Transfiguration.png;100;full;0806;Q2F1 Q1F7
-Sanctoral/Transfiguration2.png;42;full;0806;Q2F1 Q1F7
-Separateurs_Petits/Agneau.png;12;half;P0F1 H1F5;P3F1 Q6F5;reuse
-Separateurs_Petits/Ange.png;17;half;0929 1002;0508 0324 1024;reuse
-Separateurs_Petits/Ange2.png;13;half;0929 1002;0508 1225;reuse
-Separateurs_Petits/Ave.png;17;half;0325 CBMV;CSMS OPBM 1007 0912;reuse
-Separateurs_Petits/ChiRho.png;13;half;10H5F1 N2;P0F1 E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;reuse
-Separateurs_Petits/ChiRho1.png;9;half;10H5F1 N2;P0F1 E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;reuse
-Separateurs_Petits/ChiRho3.png;9;half;10H5F1 N2;P0F1 E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;reuse
-Separateurs_Petits/Coeur_immacule.png;13;half;0822;CSMS CBMV;reuse
-Separateurs_Petits/Coeurs_unis.png;35;half;H2F6 0822;
-Separateurs_Petits/Coeurs_unis2.png;17;half;H2F6 0822;;reuse
-Separateurs_Petits/Croix.png;28;half;0503 0914 Q6F6;Q1F1 Q5F1
-Separateurs_Petits/Croix2.png;12;half;0503 0914 Q6F6;Q1F1 Q5F1;reuse
-Separateurs_Petits/Croix3.png;16;half;0503 0914 Q6F6;Q1F1 Q5F1;reuse
-Separateurs_Petits/Deo_gratias.png;20;half;END;
-Separateurs_Petits/Encens.png;13;half;0106;0105 E0B 0113;reuse
-Separateurs_Petits/Fleurs.png;14;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;CBMV MU *;notop reuse
-Separateurs_Petits/Geometrique1.png;9;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
-Separateurs_Petits/Geometrique2.png;7;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
-Separateurs_Petits/Geometrique3.png;9;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
-Separateurs_Petits/Geometrique4.png;9;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
-Separateurs_Petits/Geometrique5.png;9;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
-Separateurs_Petits/Geometrique6.png;12;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
-Separateurs_Petits/Geometrique7.png;10;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
-Separateurs_Petits/Geometrique8.png;11;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
-Separateurs_Petits/Geometrique9.png;23;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;off
-Separateurs_Petits/Lion_Agneau.png;6;half;P0F1 P3F1;1101 10H5F1;reuse
-Separateurs_Petits/Lys.png;15;half;MU 0319;CBMV CONP 0621;reuse
-Separateurs_Petits/M.png;12;half;CBMV CSMS;OPBM 0912;off reuse
-Separateurs_Petits/Marie_Reine.png;16;half;0531b;CBMV CSMS 0815;reuse
-Separateurs_Petits/Martyrs.png;22;half;UMEX PMEX MRTP;
-Separateurs_Petits/Martyrs2.png;13;half;UMEX PMEX MRTP;;reuse
-Separateurs_Petits/Oeil.png;18;half;H1F1;;reuse
-Separateurs_Petits/Palmier.png;14;half;CBMV;1208 MU;reuse
-Separateurs_Petits/Pax.png;23;half;1225 P1F1;P0F3
-Separateurs_Petits/Pax_Vobis.png;20;half;P1F1 P0F3;P0F1
-Separateurs_Petits/Pax_Vobis_2.png;25;half;P1F1 P0F3;P0F1
-Separateurs_Petits/Sainte_Famille.png;22;half;E1F1;P2F4
-Separateurs_Rectangles/Ange1.png;22;full;0929;0508 1002 0917
-Separateurs_Rectangles/Ange2.png;23;full;1002;0324 1024 0929
-Separateurs_Rectangles/Ange_gardien.png;23;full;1002;
-Separateurs_Rectangles/Ange_roi.png;23;full;0929 0508;0324 1024
-Separateurs_Rectangles/Caeli_enarrant.png;21;full;APEX;1225 P5F5 PSAL
-Separateurs_Rectangles/Chaines.png;24;full;Q6F6 Q6F1 Q6F2 Q6F3 Q6F4 Q6F5 Q6F7 Q5F6b 0915;Q5F1
-Separateurs_Rectangles/IHS.png;21;full;N2 H1F5;0101
-Separateurs_Rectangles/Sacre_Coeur.png;24;full;H2F6;H3F7
-Separateurs_Rectangles/Sicut_Cervus.png;21;full;Q6F7;ODEF PSAL
-Separateurs_Rectangles/Vierge_enfant.png;22;full;CBMV CSMS;OPBM 1011 0101
-Temporal/Ascension/Ascension.png;43;full;P5F5;P6F1 P5F4
-Temporal/Ascension/Ascension2.png;100;full;P5F5;P6F1 P5F4
-Temporal/Careme/Jeune.png;44;full;Q1F1;5GF4 Q1F2 Q1F3 Q1F4 Q1F5 Q1F6 Q1F7
-Temporal/Careme/Jeune2.png;100;full;Q1F1;5GF4 Q1F2 Q1F3 Q1F4 Q1F5 Q1F6 Q1F7
-Temporal/Circoncision/Et_die_octavo.png;100;full;0101;N2
-Temporal/Circoncision/Sainte_Famille.png;32;full;E1F1;E1F1B 0501b
-Temporal/Circoncision/Tulit_Abraham.png;43;full;0101;N2
-Temporal/Epiphanie/Bapteme_Jesus.png;100;full;0113;0106
-Temporal/Epiphanie/Orietur.png;43;full;0106;0105 E0B 0113
-Temporal/Jeudi_Saint/Jardin_Oliviers.png;43;full;Q6F5;Q6F2 Q6F3 Q6F4
-Temporal/Jeudi_Saint/Lavabunt.png;100;full;Q6F5;
-Temporal/Noel/Gloria_in_excelsis.png;100;full;1225;N1F1 1230
-Temporal/Noel/Gloria_in_excelsis2.png;44;full;1225;N1F1 1230
-Temporal/Noel/Nativite.png;100;full;1225;N1F1 1230 1224
-Temporal/Paques/Resurrection.png;43;full;P0F1;P0F2 P0F3 P0F4 P0F5 P0F6 P0F7
-Temporal/Pentecote/Pentecote.png;100;full;P7F1;P7F2 P7F3 P7F4 P7F5 P7F6 P7F7
-Temporal/Pentecote/Pentecote2.png;44;full;P7F1;P7F2 P7F3 P7F4 P7F5 P7F6 P7F7
-Temporal/Rameaux/Rameaux.png;100;full;Q6F1;
-Temporal/Rameaux/Rameaux2.png;43;full;Q6F1;
-Temporal/Rameaux/Saint_Thomas.png;100;full;P1F1;1221
-Temporal/Trinite/Trinite.png;100;full;H1F1;
-Temporal/Trinite/Trinite2.png;43;full;H1F1;
-Temporal/Trinite/Trinite_Pierre_Paul.png;31;full;H1F1;0629 1118
-Temporal/Vendredi_Saint/Crucifixion.png;100;full;Q6F6;0503 0914 0701
-Temporal/Vendredi_Saint/Crucifixion2.png;43;full;Q6F6;0503 0914 0701
-Temporal/Vendredi_Saint/Descente_Croix.png;100;full;Q6F6;Q6F7 Q5F6b 0915
-Temporal/Vendredi_Saint/Flagellation.png;100;full;Q6F6;Q6F2 Q6F3 Q6F4 0701
-Temporal/Vendredi_Saint/Mise_au_tombeau.png;100;full;Q6F7;Q6F6
-Temporal/Vendredi_Saint/Mise_au_tombeau2.png;44;full;Q6F7;Q6F6
-Temporal/Vendredi_Saint/Passion.png;32;full;Q6F6 Q5F1;Q6F1 Q6F2 Q6F3 Q6F4
-Temporal/Vendredi_Saint/Portement_Croix.png;32;full;Q6F6;Q5F1 Q6F2 Q6F3 Q6F4
+# a text or a score), reuse = may serve up to 4 times, more than 20 pages apart (small ornaments).
+# Each line is preceded by the subject and the feast it comes from in the breviaries.
+# Heights: full width for plates and headpieces, page of its own for the vertical plates and
+# frontispieces; ornaments in half width at most, at their size relative to the plates.
+# Christ and the Virgin in glory, Saint Peter and all the saints (frontispiece) -- Frontispiece of the breviary, All Saints
+All_Saints_frontispiece.png;100;full;1101;1031 APEX PMEX COPO MU
+# The Lamb, the Trinity and all the saints; the mustard seed and the labourer in the vineyard -- All Saints (1 November)
+All_Saints_horizontal.png;41;full;1101;1031 PMEX
+# The Lamb, the Trinity and all the saints; the mustard seed and the labourer in the vineyard -- All Saints (1 November)
+All_Saints_vertical.png;100;full;1101;1031 PMEX
+# The Annunciation, the angel kneeling; the promise in Paradise, Gideon's fleece -- Annunciation (25 March)
+Annunciation_1874_horizontal.png;39;full;0325;A3F4 A4F1 0324 CBMV
+# The Annunciation, the angel standing; the burning bush and the closed gate -- Annunciation (25 March)
+Annunciation_1892_horizontal.png;41;full;0325;A3F4 A4F1 0324 CBMV
+# The Annunciation; the burning bush and the closed gate -- Annunciation (25 March)
+Annunciation_vertical.png;100;full;0325;A3F4 A4F1 0324 CBMV
+# The Ascension; Enoch and Elijah taken up to heaven -- Ascension (movable)
+Ascension_horizontal.png;40;full;P5F5;P5F4 P6F1
+# The Ascension; Enoch and Elijah taken up to heaven -- Ascension (movable)
+Ascension_vertical.png;100;full;P5F5;P5F4 P6F1
+# Christ welcomes his Mother into heaven (Assumption) -- Assumption (15 August)
+Assumption_horizontal.png;41;full;0815;0814 0531b CBMV
+# Christ welcomes his Mother into heaven (Assumption) -- Assumption (15 August)
+Assumption_vertical.png;100;full;0815;0814 0531b CBMV
+# The Virgin and Child surrounded by angel musicians -- Little Office of the Blessed Virgin
+Ave_Maria_angel_musicians.png;31;full;OPBM CBMV CSMS;1225 1011 0531b
+# The Baptism of Christ; the Red Sea and the grapes of Canaan -- Offices proper to certain places (opening) (26 April)
+Baptism_of_Christ_vertical.png;100;full;0113;0106 E0B
+# A seraph cleansing the lips of Isaiah -- Psalter, Sunday Matins / Proper of the Season (opening), 1st Sunday of Advent (movable)
+Calling_of_Isaiah.png;30;full;A1F1;A1F2 A1F3 A1F4 A1F5 A1F6 A1F7 11H1F1 PSAL
+# Christ falling under the cross, Simon of Cyrene and the holy women -- Common of Several Martyrs, outside Eastertide / Common of Several Martyrs / Proper of the Season (opening), 1st Sunday of Lent (movable)
+Carrying_of_the_Cross.png;30;full;Q6F6 PMEX;Q5F1 Q6F1 Q6F2 Q6F3 Q6F4 UMEX
+# Christ the priest crucified on the vine, the apostles in medallions, Melchizedek and Aaron (frontispiece) -- Frontispiece of the breviary / Frontispiece of the breviary, Christ the Priest
+Christ_eternal_priest.png;100;full;H1F5 Q6F5;0701 COPO APEX
+# The adoration of the Child by the angels (frontispiece) -- Frontispiece of the breviary: Nativity / Frontispiece of the breviary, Nativity
+Christmas_frontispiece.png;100;full;1225;1224 N1F1 1230
+# The adoration of the Child; the burning bush and Aaron's rod -- Christmas (25 December)
+Christmas_horizontal.png;40;full;1225;1224 N1F1 1229 1230 0101
+# The adoration of the Child; the creation of man and Gideon's fleece -- Christmas (25 December)
+Christmas_vertical.png;100;full;1225;1224 N1F1 1229 1230 0101
+# The Circumcision; the law of the eighth day, Abraham and Ishmael -- Circumcision (1 January) / Circumcision of the Lord (1 January)
+Circumcision_horizontal.png;41;full;0101;N2
+# The Circumcision; Moses and Joshua, God and Abraham -- Circumcision of the Lord (1 January)
+Circumcision_vertical.png;100;full;0101;N2
+# The apostles confirming the baptised -- Psalter (opening)
+Confirmation.png;30;full;P7F1;P7F2 P7F3 P7F4 P7F5 P7F6 P7F7
+# Saint Paul thrown down on the road to Damascus -- Conversion of Saint Paul (25 January)
+Conversion_of_Saint_Paul.png;30;full;0125;0630
+# Christ crowning his Mother; Esther and Ahasuerus, Solomon and Bathsheba -- Proper of Saints (opening); Saint Joseph Calasanz (27 August)
+Coronation_of_the_Virgin.png;41;full;0531b 0815;CBMV 1007 0716
+# Angels censing the Blessed Sacrament; David before the ark, the manna -- Corpus Christi (Thursday after Trinity Sunday)
+Corpus_Christi_adoration_horizontal.png;41;full;H1F5;Q6F5
+# The procession of the Blessed Sacrament; David and the loaves of proposition, the ark -- Corpus Christi (movable)
+Corpus_Christi_procession_vertical.png;100;full;H1F5;
+# The mocking of Christ; Solomon crowned, Elisha mocked -- Passion Sunday (movable)
+Crowning_with_Thorns_vertical.png;100;full;Q5F1;Q6F1 Q6F2 Q6F3 Q6F4 Q6F6
+# Altar crucifix -- Thanksgiving, prayer before the crucifix
+Crucifix.png;39;half;Q6F6;Q5F1 0503 0914
+# The Crucifixion; the sacrifice of Abraham and the brazen serpent -- Good Friday (movable)
+Crucifixion_horizontal.png;40;full;Q6F6;0503 0914 0701
+# Christ on the cross, two angels collecting the blood (medallion) -- Prayer before the crucifix (after Mass)
+Crucifixion_medallion.png;26;half;Q6F6 0701;Q5F1 0503 0914
+# The Crucifixion; Moses in prayer and the widow of Zarephath -- Good Friday (movable)
+Crucifixion_vertical.png;100;full;Q6F6;0503 0914 0701
+# King David with his harp, without a cartouche -- Psalter, frontispiece
+David_with_harp.png;100;full;PSAL OR;F1 F2 F3 F4 F5 F6 F7 H4F1
+# King David with his harp, with the cartouche bearing the opening of the Hours -- Psalter, frontispiece
+David_with_harp_Deus_in_adjutorium.png;100;full;PSAL OR;F1 F2 F3 F4 F5 F6 F7 H4F1
+# The death of Saint Joseph; Joseph in Egypt -- Saint Joseph (19 March)
+Death_of_Saint_Joseph.png;39;full;0319;P2F4 ODEF
+# The Trinity in the midst of the Heavenly Jerusalem, gates of Peter and Paul -- Common of the Dedication of a Church
+Dedication_Heavenly_Jerusalem.png;30;full;CDED;1109 1118 0805
+# The Lamb on the book surrounded by the four Living Creatures, David with his harp and an angel (text of Psalm 143) -- Proper of Holy Popes (Roman clergy); Saint Gregory III (28 November) / Proper Offices of Popes (opening); Saint Gregory III (28 November)
+Deus_canticum_novum.png;31;full;PSAL;F1 F2 F3 F4 F5 F6 F7 OR
+# Same composition as Deus_canticum_novum, with the saying of Urban VIII (title page of the breviary) -- Title page
+Divina_psalmodia.png;31;full;OR PSAL;F1 F2 F3 F4 F5 F6 F7
+# Christ showing his wounds to Saint Thomas; below, three scenes of the Passion (frontispiece) -- Frontispiece of the breviary: appearance to Saint Thomas / Saint Thomas, plate (21 December) / Frontispiece of the breviary, Saint Thomas
+Doubting_Thomas.png;100;full;P1F1 1221;P0F2 P0F3 P0F4 P0F5 P0F6 P0F7
+# The Lamb, the symbols of the evangelists and the bestiary of Christ (unicorn, eagle, pelican, lion) -- Proper of dioceses of the United States (opening); Saint Philomena (7 September)
+Ecce_Agnus_Dei_bestiary.png;27;full;P3F1;P0F1 H1F5 0425 0921 1018 1227 APEX
+# Two angels censing the monstrance -- Preparation for Mass / Thanksgiving after Mass
+Ecce_panis_angelorum.png;30;full;H1F5;Q6F5
+# The election of Saint Matthias -- Saint Matthias (24 or 25 February)
+Election_of_Saint_Matthias.png;30;full;0224;0224b
+# The Entombment; Joseph in the cistern, Jonah -- Holy Saturday (movable)
+Entombment_horizontal.png;40;full;Q6F7;Q6F6
+# The Entombment; Joseph in the cistern, Jonah -- Holy Saturday (movable)
+Entombment_vertical.png;100;full;Q6F7;Q6F6
+# The Adoration of the Magi; Balaam and the Queen of Sheba -- Epiphany (6 January)
+Epiphany_horizontal.png;40;full;0106;0105 E0B 0113
+# The Adoration of the Magi; Joseph's dream and the Queen of Sheba -- Epiphany (6 January)
+Epiphany_vertical.png;100;full;0106;0105 E0B 0113
+# The angel and the Virgin on either side of a large medallion -- Proper of dioceses of the United States (opening) (from 17 December) / Psalter (opening) / Offices proper to certain places (opening)
+Et_Verbum_caro.png;30;full;0325 1225;A3F4 A4F1 1224 CBMV
+# Christ seated, sending out the apostles (title page of the Common of Saints) -- Common of Saints (opening), Vigils of Apostles / Common of Saints (opening), Apostles and Evangelists
+Euntes_ergo_docete.png;22;full;APEX VIAP;APTP P5F5
+# Christ sending out the apostles -- Common of Saints (opening)
+Euntes_in_mundum.png;30;full;APTP P5F5;APEX P6F1 1203
+# Jesus among the doctors; the pilgrimage of the Law, Moses and the elders -- Proper of Saints (opening); Saint Saturninus (29 November)
+Finding_in_the_Temple_horizontal.png;41;full;E1F1;E0B
+# Jesus among the doctors; the pilgrimage of the Law, Moses and the elders -- Proper of Saints (opening) (29 November)
+Finding_in_the_Temple_vertical.png;100;full;E1F1;E0B
+# Saint Helena and Saint Macarius recognising the True Cross -- Finding of the Holy Cross (3 May) / Finding of the Holy Cross (3 May)
+Finding_of_the_Holy_Cross.png;30;full;0503;0914
+# The Agony of Christ; Jacob and the angel, David in flight -- Propers of certain places; Holy Martyrs of Japan (5 February)
+Garden_of_Olives_horizontal.png;41;full;Q6F5;Q5F1 Q6F2 Q6F3 Q6F4
+# The Agony of Christ; Jacob and the angel, David in flight -- Offices proper to certain places (opening) (5 February)
+Garden_of_Olives_vertical.png;100;full;Q6F5;Q5F1 Q6F2 Q6F3 Q6F4
+# Christ and the Virgin crowned on either side of the cross, surrounded by angels and apostles -- Common of Martyrs in Eastertide
+Glory_of_Christ_and_the_Virgin.png;30;full;MRTP APTP;1101 CBMV
+# The sun in the zodiac -- Psalter, Sunday Matins / Proper of Saints (opening); Saint Titus (6 February)
+Headpiece_Caeli_enarrant.png;20;full;APEX;APTP PSAL 1225 P5F5
+# A winged cherub's head -- Votive Offices (opening)
+Headpiece_Cherub.png;20;full;0929 1002;0508 0324 1024 *
+# A crowned angel with sceptre and orb -- Votive Offices (opening)
+Headpiece_Crowned_angel.png;21;full;0929 0508;1002 0324 1024
+# The scourge with chains and hooks, and the rods of the Flagellation -- Holy Pillar of the Flagellation (Tuesday after Quinquagesima)
+Headpiece_Flagellation.png;20;full;Q6F6;Q5F1 Q6F2 Q6F3 Q6F4 0701
+# The guardian angel leading a child -- Votive Offices (opening)
+Headpiece_Guardian_angel.png;21;full;1002;0929
+# The Name of Jesus between two doves -- Holy Name of Jesus (2nd Sunday after Epiphany)
+Headpiece_IHS.png;20;full;N2;0101 H1F5 10H5F1
+# An angel, hands crossed on the breast -- Votive Offices (opening)
+Headpiece_Praying_angel.png;20;full;1002 0929;0508 0324 1024 ODEF *
+# The harts at the fountain -- Psalter, Sunday Matins / Most Pure Heart of Mary (offices proper to certain places, opening) (Sunday after the Octave of the Assumption)
+Headpiece_Quemadmodum_desiderat.png;20;full;Q6F7 PSAL;ODEF 0822
+# The Sacred Heart in a medallion -- Sacred Heart of Jesus (offices proper to certain places) (Friday after the Octave of Corpus Christi)
+Headpiece_Sacred_Heart.png;21;full;H2F6;H3F7 1017
+# The Virgin and Child cheek to cheek -- Common of Holy Women / Proper of dioceses of the United States (opening); Saint Joan of Valois (4 February) / Common of a Holy Woman who is a martyr only, or neither virgin nor martyr / Our Lady of Good Counsel (offices proper to certain places, opening) (26 April)
+Headpiece_Virgin_and_Child.png;20;full;CBMV CSMS MU;OPBM 1011 0101 0202 0211 0325 0531b 0702 0716 0805 0815 0822 0908 0912 0915 0924 1007 1121 1208 Q5F6b
+# The Most Pure Heart of Mary, with the altar of incense and the urn of manna -- Propers of certain places (opening); Most Pure Heart of Mary (Sunday after the Octave of the Assumption)
+Heart_of_Mary_horizontal.png;41;full;0822;CSMS CBMV
+# The Most Pure Heart of Mary, with the altar of incense and the urn of manna -- Most Pure Heart of Mary (offices proper to certain places, opening) (Sunday after the Octave of the Assumption)
+Heart_of_Mary_vertical.png;100;full;0822;CSMS CBMV
+# Christ, light of the world, surrounded by eight holy confessors and doctors -- Common of a Confessor Bishop
+Holy_Confessors_and_Doctors.png;30;full;COPO CONP;0114 0127 0129 0209 0223 0307 0312 0318 0327 0404 0411 0421 0427 0502 0509 0513 0527 0614 0618 0628 0714 0721b 0802 0820 0828 0930 1115 1124 1204 1207
+# Mary, Joseph and the Child Jesus in the workshop, with angels -- Propers of certain places; Maternity of the Blessed Virgin (2nd Sunday of October) / Common of a Holy Woman who is a martyr only, or neither virgin nor martyr
+Holy_Family_workshop.png;30;full;E1F1 0501b;P2F4 0319 1011 MU
+# The Child Jesus surrounded by the Holy Innocents -- Holy Innocents (28 December)
+Holy_Innocents.png;30;full;1228;0104
+# Our Lady of the Rosary between the Heart of Mary and the Heart of Jesus -- Our Lady of the Rosary (1st Sunday of October)
+Holy_Rosary.png;30;full;1007;CBMV CSMS
+# The Virgin crowned amid holy virgins and penitents -- Common of Virgins
+Holy_Virgins.png;30;full;MU;0121 0205 0130 0724b 1122 1125 1202 1213 0210 0729 1116
+# The Immaculate Virgin with rays streaming from her hands; Gideon's fleece -- Immaculate Conception (8 December)
+Immaculate_Conception_horizontal.png;40;full;1208;0211
+# The Immaculate Virgin surrounded by angels, with the biblical figures of her purity -- Immaculate Conception (8 December)
+Immaculate_Conception_vertical.png;100;full;1208;0211
+# Christ the King between the Virgin and the saints -- Common of a Confessor not a Bishop
+Jesus_corona_sanctorum.png;31;full;CONP COPO;1101 10H5F1 MU
+# Job and his friends; Christ in the Garden of Olives, the resurrection -- Proper of the Season (opening), 1st Sunday of September, Book of Job (Saturday nearest to 1 September)
+Job_horizontal.png;41;full;09H1F1;09H1F2 09H1F3 09H1F4 09H1F5 09H1F6 09H1F7 ODEF
+# Christ in the Garden of Olives, Job, the resurrection -- Proper of the Season (opening), 1st Sunday of September, Book of Job (Saturday nearest to 1 September)
+Job_vertical.png;100;full;09H1F1;09H1F2 09H1F3 09H1F4 09H1F5 09H1F6 09H1F7 ODEF
+# The Lamb, the four horsemen and the souls of the martyrs under the altar -- Common of One Martyr / Common of One Martyr, outside Eastertide
+Lamb_and_martyrs_Apocalypse.png;30;full;UMEX PMEX;MRTP 1101 1228
+# Christ as judge; the judgment of Solomon, Abner and Asahel -- Advent (opening of the Proper of the Season) (eve of the 1st Sunday of Advent) / Proper of the Season (opening), 1st Sunday of Advent (movable)
+Last_Judgment_horizontal.png;41;full;A1F1;A1F2 A1F3 A1F4 A1F5 A1F6 A1F7 11H1F1 10H5F1 1102 ODEF
+# Christ as judge; Daniel and the elders, David and the Moabites -- Proper of the Season (opening), 1st Sunday of Advent (movable)
+Last_Judgment_vertical.png;100;full;A1F1;A1F2 A1F3 A1F4 A1F5 A1F6 A1F7 11H1F1 10H5F1 1102 ODEF
+# The Last Supper, headpiece without medallions -- Preparation for Mass
+Last_Supper_headpiece.png;30;full;Q6F5 H1F5;
+# The Last Supper; Melchizedek and the Passover of the Hebrews -- Maundy Thursday (movable)
+Last_Supper_horizontal.png;39;full;Q6F5;H1F5
+# The Last Supper; Melchizedek and the Passover of the Hebrews -- Maundy Thursday (movable)
+Last_Supper_vertical.png;100;full;Q6F5;H1F5
+# The apostles laying on hands -- Psalter (opening)
+Laying_on_of_hands.png;30;full;P7F1;P7F2 P7F3 P7F4 P7F5 P7F6 P7F7 1226 0611 COPO
+# Christ served by angels, the devil taking flight; Eleazar, Esau selling his birthright -- Lent (opening of the Proper of the Season) (eve of the 1st Sunday of Lent)
+Lent_Temptation_horizontal.png;40;full;Q1F1;5GF4 Q1F2 Q1F3 Q1F4 Q1F5 Q1F6 Q1F7
+# Christ served by angels, the devil taking flight; Esau selling his birthright, Eleazar -- Proper of the Season (opening), 1st Sunday of Lent (movable)
+Lent_Temptation_vertical.png;100;full;Q1F1;5GF4 Q1F2 Q1F3 Q1F4 Q1F5 Q1F6 Q1F7
+# The marriage of the Virgin and Saint Joseph -- Propers of certain places; Saint Barbara (4 December) / Offices proper to certain places (opening); Saint Barbara (4 December)
+Marriage_of_the_Virgin_horizontal.png;41;full;0319 P2F4;1224 E1F1
+# The marriage of the Virgin and Saint Joseph -- Offices proper to certain places (opening)
+Marriage_of_the_Virgin_vertical.png;100;full;0319 P2F4;1224 E1F1
+# The instruments of the martyrs around the palms and the crown -- Common of Several Martyrs / Common of Martyrs in Eastertide
+Martyrs_instruments.png;30;full;PMEX UMEX MRTP;
+# The sinful woman at the feet of Christ; Aaron and Miriam, Nathan and David -- 3rd Sunday after Pentecost (opening of the homilies) (movable)
+Meal_at_the_house_of_Simon_the_Pharisee.png;41;full;0722;Q5F5 09H3F6
+# The multiplication of the loaves; the widow of Zarephath and Elisha's oil -- Homilies for the Sundays after Pentecost (opening), 11th Sunday (movable)
+Multiplication_of_the_Loaves_vertical.png;100;full;Q4F1;H1F5
+# The circumcision of John and Zechariah's tablet; Elijah and Ahab, the calling of Isaiah -- Nativity of Saint John the Baptist (24 June)
+Nativity_of_Saint_John_the_Baptist_horizontal.png;40;full;0624;0623 0829
+# Zechariah writing the name of John; Isaiah and Jeremiah -- Nativity of Saint John the Baptist (24 June)
+Nativity_of_Saint_John_the_Baptist_vertical.png;100;full;0624;0623 0829
+# The birth of the Virgin; the rainbow and Noah's dove -- Nativity of the Blessed Virgin (8 September)
+Nativity_of_the_Virgin_horizontal.png;39;full;0908;0912 0726 0816
+# The infant Virgin venerated by angels (Nativity of the Blessed Virgin) -- Nativity of the Blessed Virgin (8 September)
+Nativity_of_the_Virgin_vertical.png;100;full;0908;0912 0726 0816
+# Noah receiving the dove; on the left the sheep at the city gate, on the right the fountain -- Little Office of the Blessed Virgin
+Noah_and_the_dove.png;26;full;6GF1 OPBM;6GF2 6GF3 6GF4 6GF5 6GF6 6GF7 CBMV CSMS
+# The risen Christ appearing to Mary Magdalene; Joseph and Benjamin, the return of Tobias -- Proper of Saints (opening); Saint Titus (6 February)
+Noli_me_tangere_horizontal.png;41;full;0722 P0F1;P0F2 P0F3 P0F4 P0F5 P0F6 P0F7
+# The risen Christ appearing to Mary Magdalene; Joseph and Benjamin, the return of Tobias -- Easter (movable)
+Noli_me_tangere_vertical.png;100;full;0722 P0F1;P0F2 P0F3 P0F4 P0F5 P0F6 P0F7
+# Angels delivering the souls from purgatory -- Office of the Dead
+Office_of_the_Dead_Purgatory.png;31;full;ODEF 1102;
+# A kneeling angel -- 16th Sunday after Pentecost (end) (movable)
+Ornament_Angel.png;16;half;0929 0508 1002 0324 1024;*;reuse
+# The monogram of Mary in a circle of flowers -- Common of Virgins (end) / Annunciation (end of the office) (25 March) / Octave of Saint John the Baptist (end of the office) (1 July) / Office of the Blessed Virgin on Saturday (end) / Psalter, end of Compline / Saint John of Capistrano (end of the office) (28 March) / Octave of the Dedication (end) / Saint Benedict (end of the office) (21 March)
+Ornament_Ave_gratia_plena.png;15;half;0325 CBMV CSMS;0202 0211 0531b 0702 0716 0805 0815 0822 0908 0912 0915 0924 1007 1011 1121 1208 Q5F6b OPBM MU;reuse
+# A winged cherub's head in a sunburst -- Decrees (no feast)
+Ornament_Cherub.png;12;half;0929 0508 1002 0324 1024;*;reuse
+# The Chi-Rho in a circle with scrollwork -- Psalter, end of Compline / Saturday before the 1st Sunday of Lent (end of the Proper of the Season) (movable) / Commemoration of Saint Paul (end of the office) (30 June) / Saint Ferdinand III (end of the office) (30 May)
+Ornament_ChiRho.png;11;half;N2 10H5F1 E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
+# The Chi-Rho with fleurs-de-lis in a quatrefoil -- Vigil of Saint John the Baptist (end of the office) (23 June) / Alphabetical index (end) / Calendar, end (no feast) / Saturday before Advent (end of the Proper of the Season) (movable) / Saint James of the Marches (end of the office) (28 November)
+Ornament_ChiRho_fleur_de_lis.png;8;half;N2 10H5F1 E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
+# The cross within the crown of thorns -- Vigil of All Saints (end of October) (31 October) / Holy Pillar of the Flagellation (end) (movable) / Little Office of the Blessed Virgin (end)
+Ornament_Cross_crown_of_thorns.png;11;half;Q6F6 Q5F1;Q6F1 Q6F2 Q6F3 Q6F4 0503 0914 0701;reuse
+# An angel holding a banderole -- Feasts of May (end of the supplement) (22 and 26 May) / 5th week of August (end of the Proper of the Season) (movable) / Our Lady of Consolation (end)
+Ornament_Deo_gratias.png;17;half;END;
+# Two rosettes in scrollwork -- Calendar, end (no feast)
+Ornament_Double_rosette.png;22;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
+# The dove of the Holy Spirit in a circle -- Octave of Pentecost (end of the Proper of the Season) (movable) / Common of Holy Women (end) / Common of Holy Women not Virgins (end) / Saint Stephen of Hungary (end of the Proper of Saints) (2 September) / Saint Didacus (end of the supplement) (1 December)
+Ornament_Dove.png;12;half;P7F1;P7F2 P7F3 P7F4 P7F5 P7F6 P7F7 MU;reuse
+# A tree in an enclosed garden -- Saint Ambrose (end of the office) (7 December) / Saint Lawrence Justinian (end of the office) (5 September)
+Ornament_Enclosed_garden.png;12;half;1208 CBMV;MU CSMS OPBM 0202 0211 0325 0531b 0702 0716 0805 0815 0822 0908 0912 0915 0924 1007 1011 1121 Q5F6b;reuse
+# The eye of God in the triangle -- Saint John Francis Regis (end of the office) (16 June)
+Ornament_Eye_in_triangle.png;17;half;H1F1;H1F2 H1F3 H1F4 *;reuse
+# An angel holding a banderole -- Itinerary of Clerics (end) / Saint Elizabeth (end of the supplement) (19 November)
+Ornament_Fiat_pax.png;21;half;CDED;1109 1118 END;reuse
+# Tailpiece with scrollwork and flowers -- Votive Offices, Saints Peter and Paul (end) / Saint John Francis Regis (end of the propers of certain places) (16 June) / Saint Leo III (end of the office) (12 June)
+Ornament_Flowers.png;13;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;CBMV MU *;notop reuse
+# Geometric or foliate ornament -- Holy Saturday (end of the office) (movable) / Common of Evangelists (end) / End of the rubrics (no feast)
+Ornament_Geometric1.png;8;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
+# Geometric or foliate ornament -- Vigil of Christmas (end of the office) (24 December) / Common of Several Martyrs (end) / Office of the Blessed Virgin on Saturday (end) / Holy Crown of Thorns (end of the office) (movable) / Saturday in Passion Week (end of the office) (movable) / Saint Catherine of Siena (end of the office) (30 April) / End of Wednesday, eve of Corpus Christi (movable) / Last week of November (end of the Proper of the Season) (movable) / Saint James of the Marches (end of the propers of certain places) (28 November) / Index of hymns / Passion Week (end) (movable) / Votive Offices (end), Saints Peter and Paul / Saint Germaine Cousin, Saint John Francis Regis (end) (15 and 16 June) / Vigil of Saint John the Baptist (end) (23 June)
+Ornament_Geometric2.png;7;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
+# Geometric or foliate ornament -- Psalter, Compline (end) / Saint Sylvester (end of the office) (31 December) / Common of Evangelists (end) / Thanksgiving after Mass (end) / Saint Juliana Falconieri (end of the Proper of Saints) (19 June) / Saint Angela Merici (end of the office) (31 May) / Little Office of the Blessed Virgin (end) / Saint Felix of Valois (end of the office) (20 November) / Common of Doctors (end) / Alphabetical index, end (no feast)
+Ornament_Geometric3.png;8;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
+# Geometric or foliate ornament -- End of the rubrics (no feast) / Alphabetical index, end (no feast) / Octave of Saint Lawrence (end) (14 August)
+Ornament_Geometric4.png;7;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
+# Geometric or foliate ornament -- Prayers before and after the Office (no feast) / Saint Stephen (end of the office) (26 December) / Saint Ignatius of Antioch (end of the office) (1 February) / Octave of Saint John the Baptist (end) (1 July)
+Ornament_Geometric5.png;6;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
+# Geometric or foliate ornament -- Most Pure Heart of Mary, Saint Louis (end) (1 September)
+Ornament_Geometric6.png;11;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
+# Geometric or foliate ornament -- Saint Gregory the Great (end of the office) (12 March) / Saint Stephen of Hungary (end of the office) (2 September) / Votive Office of Saints Peter and Paul (end) / End of the index (no feast) / Patronage of Saint Joseph (end of the office) (3rd Sunday after Easter) / Saint Sylvester (end of the office) (31 December) / Vigil of Pentecost (end of the office) (movable) / Psalter, end of Compline
+Ornament_Geometric7.png;10;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
+# Geometric or foliate ornament -- Index of canticles / Alphabetical index (end, no feast) / Common of One Martyr (end) / Holy Crown of Thorns (end of the office) (movable)
+Ornament_Geometric8.png;9;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
+# Geometric or foliate ornament -- Alphabetical index, end (no feast)
+Ornament_Geometric9.png;20;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
+# The Heart of Mary pierced by the sword -- Maundy Thursday (end of the office) (movable) / Octave of the Dedication (end) / Office of the Blessed Virgin on Saturday (end)
+Ornament_Heart_of_Mary.png;12;half;0822 Q5F6b 0915;CSMS CBMV;reuse
+# The Virgin, the Child and Saint Joseph -- Common of Abbots (end)
+Ornament_Holy_Family.png;19;half;E1F1;P2F4 0319 0501b;reuse
+# The smoking incense vessel in a quatrefoil -- Vigil of the Epiphany (end of the office) (5 January)
+Ornament_Incense.png;13;half;0106;0105 E0B 0113 CDED;reuse
+# An angel holding a palm and a branch -- Itinerary of Clerics (end) / Psalter, end of Compline
+Ornament_Justus_ut_palma.png;19;half;CONP COPO;0114 0127 0129 0209 0223 0307 0312 0318 0327 0404 0411 0421 0427 0502 0509 0513 0527 0614 0618 0628 0714 0721b 0802 0820 0828 0930 1115 1124 1204 1207;reuse
+# The Lamb with the banner between two doves -- Common of Holy Women not Virgins (end) / Votive Offices (end), Saints Peter and Paul
+Ornament_Lamb.png;11;half;P0F1 P3F1;H1F5 1228 MU;reuse
+# Three lilies in a quatrefoil -- Common of Virgins (end) / Saint James (end of the office) (25 July)
+Ornament_Lilies.png;13;half;MU 0319;CBMV CONP 0621 1208;reuse
+# Ornamental rule with the lion and the lamb at either end -- Absolutions and blessings of Matins
+Ornament_Lion_and_Lamb.png;9;full;P0F1 P3F1;1101 10H5F1 PSAL *;reuse
+# The crowned monogram of Mary in a star -- Assumption (end of the office) (15 August)
+Ornament_Mary_Queen.png;15;half;0531b 0815;CBMV CSMS 1007;reuse
+# The monogram of Mary -- Office of the Blessed Virgin on Saturday (end)
+Ornament_Monogram_of_Mary.png;12;half;0912 CBMV CSMS;OPBM 0202 0211 0325 0531b 0702 0716 0805 0815 0822 0908 0915 0924 1007 1011 1121 1208 Q5F6b;reuse
+# The monogram of Saint Joseph -- Saint Cyril of Jerusalem (end of the office) (18 March)
+Ornament_Monogram_of_Saint_Joseph.png;11;half;0319 P2F4;0501b;reuse
+# The cross, the palms and a banderole -- Week after the Octave of Pentecost (eve of Corpus Christi) (movable)
+Ornament_O_Crux_ave.png;22;half;0914 0503 Q5F1;Q6F1 Q6F6;reuse
+# Two palms crossed over a lily -- Calendar, November and December (no feast) / Computus, the year and its parts (no feast) / Computus, beginning (no feast) / 16th Sunday after Pentecost (end of the homilies) (movable) / Saint Lawrence Justinian (end of the office) (5 September)
+Ornament_Palms_and_lily.png;12;half;MU;0121 0205 0130 0724b 1122 1125 1202 1213 *;reuse
+# A seated angel holding a banderole -- Prayers for a journey (end) / Itinerary of Clerics (end) / Rubrics, end (no feast)
+Ornament_Pax_vobis_1.png;19;half;P1F1 P0F3;P0F1 *;reuse
+# A standing angel holding a banderole -- Common of Several Martyrs (end)
+Ornament_Pax_vobis_2.png;22;half;P1F1 P0F3;P0F1 PMEX;reuse
+# Small rosette with two palmettes -- Saturday before Passion Sunday (end of the office) (movable) / 4th week of Lent (end) (movable) / 24th and last Sunday after Pentecost (end) (movable)
+Ornament_Rosette.png;8;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
+# A four-leaved rosette in an almond shape -- General decrees on the rubrics (end, no feast) / Alphabetical index, end (no feast)
+Ornament_Rosette_in_almond.png;14;half;E2F1 H4F1 08H1F1 09H1F1 10H1F1 11H1F1;*;reuse
+# The Trinity in a radiant circle, between two angels -- End of the readings of the 5th week of August (no feast) (August) / Votive Offices, Saints Peter and Paul (end)
+Ornament_Trinity.png;17;half;H1F1;H1F2 H1F3 H1F4;reuse
+# The Heart of Jesus and the Heart of Mary in an eight-pointed star -- Prayers before and after the Office (no feast)
+Ornament_United_Hearts.png;22;half;H2F6 0822;H3F7;reuse
+# The United Hearts in the star, between Death and the devil -- Little Office of the Blessed Virgin (end) / Vigil of All Saints (end) (31 October)
+Ornament_United_Hearts_Ubi_est_mors.png;17;half;ODEF 1102;H2F6 0822 P0F1;reuse
+# The Virgin with seven swords (headpiece with medallion, vine-leaf frame) -- Our Lady of the Seven Sorrows (Friday after Passion Sunday)
+Our_Lady_of_Sorrows_medallion_1.png;20;full;Q5F6b 0915;0212
+# The Virgin with seven swords (headpiece with medallion, frame with rosettes) -- Seven Holy Founders of the Servites (11 February) / Our Lady of the Seven Sorrows (Friday after Passion Sunday)
+Our_Lady_of_Sorrows_medallion_2.png;20;full;Q5F6b 0915;0212
+# The Virgin at the foot of the Cross receiving the body of Christ; Naomi, the mourning for Jonathan -- Proper of Saints (opening) (6 February)
+Our_Lady_of_Sorrows_vertical.png;100;full;Q5F6b 0915;Q6F7
+# The entry into Jerusalem; David victorious, the palm trees of Elim -- Palm Sunday (movable)
+Palm_Sunday_horizontal.png;40;full;Q6F1;
+# The entry into Jerusalem; Solomon on David's mule, Elisha greeted by the prophets -- Palm Sunday (movable)
+Palm_Sunday_vertical.png;100;full;Q6F1;
+# Christ entrusting his flock to Saint Peter; the key of David, the good shepherd -- Saints Peter and Paul (29 June)
+Pasce_oves_meas_horizontal.png;41;full;0629;P2F1 0118 0222 COPO
+# Christ entrusting his flock to Saint Peter; the key of David, the good shepherd -- Saints Peter and Paul (29 June)
+Pasce_oves_meas_vertical.png;100;full;0629;P2F1 0118 0222 COPO
+# The Agony in Gethsemane, the Crowning with Thorns, the Carrying of the Cross -- Common of One Martyr
+Passion_triptych.png;30;full;Q6F6 UMEX;Q5F1 Q6F1 Q6F2 Q6F3 Q6F4 Q6F5
+# Pentecost; Moses receiving the Law, the sacrifice of Elijah -- Pentecost (movable)
+Pentecost_dove_horizontal.png;40;full;P7F1;P7F2 P7F3 P7F4 P7F5 P7F6 P7F7
+# Pentecost; the sacrifice of Nehemiah and the tables of the Law -- Pentecost (movable)
+Pentecost_tongues_of_fire_horizontal.png;41;full;P7F1;P7F2 P7F3 P7F4 P7F5 P7F6 P7F7
+# Pentecost; the tables of the Law and the sacrifice of Nehemiah -- Pentecost (movable)
+Pentecost_vertical.png;100;full;P7F1;P7F2 P7F3 P7F4 P7F5 P7F6 P7F7
+# The Crucified and the angels collecting his blood -- Proper of Holy Popes (Roman clergy), opening / Offices proper to certain places (opening); the 26 Martyrs of Japan (5 February)
+Precious_Blood_angels_with_chalice.png;30;full;0701;Q6F6 H2F6
+# The Precious Blood collected, the Lamb, the pelican and the instruments of the Passion -- Passion Sunday (movable)
+Precious_Blood_instruments_of_the_Passion.png;25;full;0701 Q5F1;Q6F6 Q6F1
+# The Presentation of the Virgin in the Temple; the olive tree and the plane tree -- Presentation of the Blessed Virgin (21 November)
+Presentation_of_the_Virgin_horizontal.png;40;full;1121;CBMV
+# The Presentation of the Virgin in the Temple; the plane tree and the olive tree -- Presentation of the Blessed Virgin (21 November)
+Presentation_of_the_Virgin_vertical.png;100;full;1121;CBMV
+# Simeon receiving the Child, the prophetess Anna; the law of purification, Hannah and Samuel -- Purification of the Blessed Virgin (2 February)
+Purification_horizontal.png;40;full;0202;N1F1
+# The Purification, Simeon receiving the Child; Hannah and Samuel, Jacob and Joseph -- Purification of the Blessed Virgin (2 February)
+Purification_vertical.png;100;full;0202;N1F1
+# Christ raising Lazarus before Martha and Mary; Elisha and Elijah reviving a child (Office of the Dead) -- Office of the Dead
+Raising_of_Lazarus.png;41;full;ODEF 1102;Q4F6 0729
+# The Resurrection; Samson carrying off the gates of Gaza, Jonah cast up by the fish -- Easter (movable)
+Resurrection_horizontal.png;40;full;P0F1;P0F2 P0F3 P0F4 P0F5 P0F6 P0F7 P1F1
+# The Sacred Heart calling the great and the wretched -- Sacred Heart of Jesus (Friday after the Octave of Corpus Christi)
+Sacred_Heart_Venite_ad_me.png;28;full;H2F6;H3F7 1017
+# The Sacred Heart in a mandorla, between the four Living Creatures -- Propers of certain places; Our Lady of Good Counsel (26 April)
+Sacred_Heart_horizontal.png;41;full;H2F6;H3F7 1017
+# The Sacred Heart in a mandorla, between the four Living Creatures -- Sacred Heart of Jesus (Friday after the Octave of Corpus Christi)
+Sacred_Heart_vertical.png;100;full;H2F6;H3F7 1017
+# Saint Andrew carrying his cross (headpiece with medallion) -- Saint Andrew (30 November) / Proper of Saints (opening); Saint Saturninus, Vigil of Saint Andrew (29 November)
+Saint_Andrew.png;21;full;1130;1129
+# Saint Anne teaching the Virgin (headpiece with medallion) -- Saint Anne (26 July)
+Saint_Anne.png;20;full;0726;0816 0908
+# Saint Anne teaching the Virgin (same medallion, different frame, 1902) -- Saint Anne (26 July)
+Saint_Anne_2.png;20;full;0726;0816 0908
+# Saint Bartholomew (headpiece with medallion) -- Saint Bartholomew (24 or 25 August)
+Saint_Bartholomew.png;20;full;0824;
+# Saint Bartholomew (same medallion, different frame, 1902) -- Saint Bartholomew (24 or 25 August)
+Saint_Bartholomew_2.png;21;full;0824;
+# The Mass of Saint Bernard; below, "Salve Bernarde"; above, the host shown to William of Aquitaine -- Proper of Saints (opening)
+Saint_Bernard_Mass.png;100;full;0820;CONP
+# Saint James as a pilgrim (headpiece with medallion) -- Saint James, Apostle (25 July)
+Saint_James.png;21;full;0725;0724
+# Saint James as a pilgrim (same medallion, different frame, 1902) -- Saint James (25 July)
+Saint_James_2.png;20;full;0725;0724
+# Saint Joachim carrying a lamb (headpiece with medallion) -- Saint Joachim (Sunday within the Octave of the Assumption)
+Saint_Joachim.png;20;full;0816;0726 0908
+# Saint Joachim carrying a lamb (same medallion, different frame, 1902) -- Saint Joachim (Sunday within the Octave of the Assumption)
+Saint_Joachim_2.png;20;full;0816;0726 0908
+# Saint John the Evangelist and the eagle (headpiece with medallion) -- Saint John, Apostle and Evangelist (27 December) / Saint John (27 December)
+Saint_John.png;20;full;1227;0103 0506 APEX
+# Saint Joseph stretching out his hands over Saint Peter's Basilica -- Patronage of Saint Joseph (3rd Sunday after Easter) / Proper of Saints (opening), Patronage of Saint Joseph (3rd Sunday after Easter)
+Saint_Joseph_Patron_of_the_Church.png;30;full;P2F4;0319 0501b
+# Saint Joseph and the Child between two angel musicians; Joseph raised up by Pharaoh -- Saint Joseph (19 March)
+Saint_Joseph_horizontal.png;40;full;0319;P2F4 0501b
+# Saint Joseph and the Child; Joseph raised up by Pharaoh -- Saint Joseph (19 March)
+Saint_Joseph_vertical.png;100;full;0319;P2F4 0501b
+# Saint Lawrence, deacon, with the palm and the gridiron (headpiece with medallion) -- Saint Lawrence (10 August)
+Saint_Lawrence.png;21;full;0810;0809b
+# Saint Lawrence, deacon, with the palm and the gridiron (same medallion, different frame, 1902) -- Saint Lawrence (10 August)
+Saint_Lawrence_2.png;20;full;0810;0809b
+# Saint Louis the King, with the crown of thorns (headpiece with medallion) -- Proper of dioceses of the United States (opening) (from 16 June)
+Saint_Louis.png;21;full;0825;
+# Saint Luke and the ox (headpiece with medallion) -- Saint Luke (18 October)
+Saint_Luke.png;21;full;1018;APEX
+# Saint Luke and the ox (same medallion, different frame, 1902) -- Saint Luke (18 October)
+Saint_Luke_2.png;20;full;1018;APEX
+# Saint Mark and the lion (headpiece with medallion) -- Saint Mark (25 April)
+Saint_Mark.png;21;full;0425;APEX APTP
+# Saint Mark and the lion (same medallion, different frame, 1902) -- Saint Mark (25 April)
+Saint_Mark_2.png;20;full;0425;APEX APTP
+# Saint Matthew and the angel (headpiece with medallion) -- Saint Matthew (21 September)
+Saint_Matthew.png;20;full;0921;APEX
+# Saint Matthew and the angel (same medallion, different frame, 1902) -- Saint Matthew (21 September)
+Saint_Matthew_2.png;20;full;0921;APEX
+# Saint Matthias with the axe (headpiece with medallion) -- Saint Matthias (24 or 25 February)
+Saint_Matthias.png;20;full;0224;0224b
+# Saint Michael striking down the dragon, surrounded by the nine choirs of angels -- Votive Offices, Holy Angels (Monday) / Saint Michael the Archangel (29 September) / Votive Offices (opening)
+Saint_Michael_choirs_of_angels.png;32;full;0929 0508;1002 0324 1024
+# Saint Augustine appearing to a religious (presumably Saint Norbert) and handing him his Rule; above, Joshua; below, Moses receiving the Law -- Proper of Saints (opening) (27 August)
+Saint_Norbert_receiving_the_Rule.png;100;full;0606;0828 CONP
+# Saint Peter with the key (headpiece with medallion) -- Bull "Quod a nobis" of Saint Pius V (no feast)
+Saint_Peter.png;20;full;0118 0222 0801;0629 0706 1118
+# Saint Peter standing and speaking to the assembled apostles, in the presence of the Virgin; one of them is writing -- Proper of Saints (opening); Saint Joseph Calasanz (27 August)
+Saint_Peter_and_the_Apostles.png;30;full;0629 APEX;0118 0222 P6F1
+# Saint Philip Neri (headpiece with medallion) -- Proper of Holy Popes (Roman clergy); Saint Zosimus (9 February)
+Saint_Philip_Neri.png;20;full;0526;
+# The archangel Raphael revealing himself to Tobit and his son -- Votive Offices (opening), Holy Angels / Proper of the Season (opening), 1st Sunday of September, Book of Job (Saturday nearest to 1 September)
+Saint_Raphael.png;30;full;1024;09H3F2 09H3F3 09H3F4 09H3F5 09H3F6 09H3F7 09H3F1 1002
+# Saint Stephen, deacon, with the palm and the stones (headpiece with medallion) -- Saint Stephen (26 December)
+Saint_Stephen.png;21;full;1226;0102 0803
+# Saint Thomas with the lance (headpiece with medallion) -- Saint Thomas, Apostle (21 December) / Saint Thomas (21 December)
+Saint_Thomas.png;21;full;1221;P1F1
+# Saints Peter and Paul (headpiece with medallion) -- Proper of Holy Popes (Roman clergy) (from 15 May)
+Saints_Peter_and_Paul.png;20;full;0629;0628b 0630 0706 1118
+# Saints Philip and James (headpiece with medallion) -- Saints Philip and James (1 May)
+Saints_Philip_and_James.png;20;full;0501 0511;
+# Saints Philip and James (same medallion, different frame, 1902) -- Saints Philip and James (1 May)
+Saints_Philip_and_James_2.png;20;full;0501 0511;
+# Saints Simon and Jude (headpiece with medallion) -- Saints Simon and Jude (28 October)
+Saints_Simon_and_Jude.png;20;full;1028;1027
+# God calling Samuel, Eli asleep -- Psalter, Sunday Matins / Proper of the Season (opening), Holy Trinity (movable)
+Samuel.png;30;full;H4F1 H1F2 H1F3 H1F4;PSAL
+# The house of Wisdom with its seven columns; the throne of Solomon and the Ark of the Covenant -- Feasts of the Blessed Virgin during the year
+Sapientia_aedificavit.png;26;full;08H1F1 CBMV;08H1F2 08H1F3 08H1F4 08H1F5 08H1F6 08H1F7 CDED 0815
+# The seven sacraments in medallions above the Virgin holding the dead Christ (L-shaped border) -- Precious Blood (1st Sunday of July)
+Seven_Sacraments_Pieta.png;100;full;H1F5;Q6F7 0701 Q5F6b 0915
+# Christ blessing the children; Isaac blessing Jacob, Jacob blessing his sons -- Homilies for the Sundays after Pentecost (opening), 11th Sunday (movable)
+Sinite_parvulos.png;41;full;0827 0131;0515 0621
+# The Transfiguration; Moses with shining face, Elijah on Horeb -- Transfiguration (6 August)
+Transfiguration_horizontal.png;40;full;0806;Q2F1 Q1F7
+# The Transfiguration; Moses with shining face, Elijah on Horeb -- Transfiguration (6 August)
+Transfiguration_vertical.png;100;full;0806;Q2F1 Q1F7
+# The Tree of Jesse (L-shaped border) -- Common of Feasts of the Blessed Virgin / Feasts of the Blessed Virgin during the year
+Tree_of_Jesse.png;100;full;A4F1 0908;1208 1224 1225 0816 CBMV
+# The Trinity in glory; the hospitality of Abraham and the creation of man -- Holy Trinity (1st Sunday after Pentecost)
+Trinity_horizontal.png;41;full;H1F1;
+# The Trinity in glory; the Spirit over the waters and the hospitality of Abraham -- Holy Trinity (movable)
+Trinity_vertical.png;100;full;H1F1;
+# The crowned Virgin sheltering all ranks of people under her mantle -- Most Pure Heart of Mary (Sunday after the Octave of the Assumption)
+Virgin_of_Mercy.png;31;full;0924;CBMV CSMS 0822
+# The Visitation; Hannah presenting Samuel to Eli, Miriam the sister of Aaron -- Visitation (2 July)
+Visitation_horizontal.png;41;full;0702;A3F6
+# The Visitation; Miriam the sister of Aaron, Hannah presenting Samuel to Eli -- Visitation (2 July)
+Visitation_vertical.png;100;full;0702;A3F6
+# The washing of the feet; Aaron and his sons, Naaman at the Jordan -- Homilies for the Sundays after Pentecost (opening), 3rd Sunday (movable)
+Washing_of_the_Feet_vertical.png;100;full;Q6F5;
+# The Woman of the Apocalypse, Saint Michael and the dragon, Saint John on Patmos -- Psalter (opening)
+Woman_of_the_Apocalypse.png;31;full;1208 0815;0531b 0929
