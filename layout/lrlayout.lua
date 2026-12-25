@@ -118,6 +118,8 @@ function L.mark(kind, id)
     L.put(key)
   end
   L.lastkey = key
+  L.chapterkeys = L.chapterkeys or {}
+  table.insert(L.chapterkeys, key)
   if kind == 'N' then L.lastnocturn = key end
   if kind == 'F' and L.toppages[key] then
     tex.sprint('\\thispagestyle{empty}')
@@ -125,8 +127,18 @@ function L.mark(kind, id)
 end
 
 -- at the end of a chapter: the illustration planned after its last marker
+-- the key is the last marker of the chapter in the dump, which may miss a
+-- marker that Lua saw last (a rubric inside a feast title): try the last
+-- keys of the chapter, from the end
 function L.chapterend()
-  if L.lastkey then tex.sprint(illustration('X:' .. L.lastkey)) end
+  local keys = L.chapterkeys or {}
+  for i = #keys, math.max(1, #keys - 4), -1 do
+    if L.illus['X:' .. keys[i]] then
+      tex.sprint(illustration('X:' .. keys[i]))
+      break
+    end
+  end
+  L.chapterkeys = {}
 end
 
 -- after a nocturn title: "Ut infra" if the title ends its page (U: lines of
