@@ -11,12 +11,17 @@ for i, page in enumerate(doc):
                 for ch in s['chars']:
                     x0, y0, x1, y1 = ch['bbox']
                     glyphs.append((i, s['font'], x0, x1, y0))
-# text block per parity of the page index, from the body text (Charis)
-edges = collections.defaultdict(lambda: [1e9, -1e9])
+# text block per parity of the page index, from the body text (Charis): the most
+# frequent left and right edges (justified lines), so that a line sticking out
+# does not move the edge
+lefts, rights = collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter)
 for i, f, x0, x1, y in glyphs:
     if 'Charis' in f:
-        e = edges[i % 2]
-        e[0] = min(e[0], x0); e[1] = max(e[1], x1)
+        lefts[i % 2][round(x0)] += 1
+        rights[i % 2][round(x1)] += 1
+edges = {k: [min(x for x, n in lefts[k].items() if n >= lefts[k].most_common(1)[0][1] / 10),
+             max(x for x, n in rights[k].items() if n >= rights[k].most_common(1)[0][1] / 10) + 0.5]
+         for k in lefts}
 print('text block (pt):', {k: [round(a, 1) for a in v] for k, v in edges.items()})
 out = collections.defaultdict(float)
 for i, f, x0, x1, y in glyphs:
