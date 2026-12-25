@@ -14,6 +14,8 @@
 #   --commit      commit the new layout/<job>.breaks and .illus in lr
 #   --skip-pre    no normal compilations first: the seed's .aux and .gaux must
 #                 be up to date with the scores (e.g. a build that failed later)
+#   --no-signs    print without the rhythmic signs (the two lines of common_headers.tex);
+#                 with --keep-plan, the PDF goes to lr as <job>_nosigns.pdf
 #   --keep-plan   no measure and no plan: the committed layout/<job>.breaks and
 #                 .illus are kept (pagination frozen), three passes from the
 #                 seed's .aux/.gaux; the seed's <measure>.lrpages serves the checks
@@ -25,13 +27,13 @@ vol=${1:-}
 case "$vol" in
   temporale) job=liber-responsorialis_temporale; m=lrt-measure; cost=35 ;;
   sanctorale) job=liber-responsorialis_sanctorale; m=lrs-measure; cost=80 ;;
-  *) sed -n '2,22p' "$0"; exit 1 ;;
+  *) sed -n '2,24p' "$0"; exit 1 ;;
 esac
 shift
 nr="$lr/../liber-responsorialis/nocturnale-romanum"
 B="$HOME/lr-build/$vol-$(date +%Y%m%d-%H%M)"
 seed=$(ls -d "$HOME/lr-build/$vol-"* 2>/dev/null | tail -1)
-pull=1; commit=0; pre=1; keep=0
+pull=1; commit=0; pre=1; keep=0; signs=1
 while [ $# -gt 0 ]; do
   case "$1" in
     --cost) cost=$2; shift ;;
@@ -42,6 +44,7 @@ while [ $# -gt 0 ]; do
     --commit) commit=1 ;;
     --skip-pre) pre=0 ;;
     --keep-plan) keep=1; pre=0 ;;
+    --no-signs) signs=0 ;;
     *) echo "unknown option $1" >&2; exit 1 ;;
   esac
   shift
@@ -90,6 +93,11 @@ sed -i 's/\[forcecompile\]/[autocompile]/' common_headers.tex
 # this server has the font as "Charis SIL" only
 if ! fc-list : family | grep -qx 'Charis'; then
   sed -i 's/{Charis}/{Charis SIL}/' common_headers.tex
+fi
+if [ $signs = 0 ]; then
+  sed -i 's/^%\\gresethepisema{break}/\\gresethepisema{break}/; s/^%\\greprintsigns{all}{disable}/\\greprintsigns{all}{disable}/' common_headers.tex
+  [ "$(grep -c '^\\gresethepisema{break}\|^\\greprintsigns{all}{disable}' common_headers.tex)" = 2 ] || die "--no-signs: the two lines were not found"
+  say "without the rhythmic signs"
 fi
 [ -d "$lr/illustrations" ] && ln -s "$lr/illustrations" illustrations
 if [ -n "$seed" ] && [ "$seed" != "$B" ] && [ -s "$seed/$job.aux" ]; then
@@ -182,8 +190,12 @@ say "checks"
 } > rapport.txt 2>&1
 
 # 7. results back into lr
-cp -f "layout/$job.breaks" "layout/$job.illus" "$lr/layout/" 2>/dev/null
-cp -f "$job.pdf" "$lr/"
+if [ $keep = 1 ] && [ $signs = 0 ]; then
+  cp -f "$job.pdf" "$lr/${job}_nosigns.pdf"
+else
+  cp -f "layout/$job.breaks" "layout/$job.illus" "$lr/layout/" 2>/dev/null
+  cp -f "$job.pdf" "$lr/"
+fi
 if [ $commit = 1 ]; then
   git -C "$lr" add "layout/$job.breaks" "layout/$job.illus"
   git -C "$lr" commit -q -m "$(echo "$vol" | sed 's/temporale/LRT/;s/sanctorale/LRS/') replanned: $(pdfinfo "$job.pdf" | awk '/Pages/{print $2}') pages" \

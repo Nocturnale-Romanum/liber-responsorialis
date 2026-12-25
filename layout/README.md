@@ -108,7 +108,8 @@ compilation, par défaut `~/lr-build/<volume>-<date>`), `--seed DIR` (compilatio
 précédente dont le `.aux` et le `.gaux` amorcent les compilations ; par défaut la
 plus récente de `~/lr-build`), `--no-pull`, `--commit`, `--skip-pre` (pas de
 compilations préalables : reprendre avec le `.aux` et le `.gaux` à jour d'une
-compilation qui a échoué plus loin), `--keep-plan` (pagination figée : ni mesure ni
+compilation qui a échoué plus loin), `--no-signs` (sans les signes rythmiques ; avec
+`--keep-plan`, le PDF est copié sous le nom `<jobname>_nosigns.pdf`), `--keep-plan` (pagination figée : ni mesure ni
 plan, les `layout/<jobname>.breaks` et `.illus` commités sont gardés, trois passes
 à partir du `.aux` et du `.gaux` de l'amorce, dont le `.lrpages` sert aux contrôles).
 
