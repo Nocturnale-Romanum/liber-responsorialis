@@ -108,7 +108,14 @@ compilation, par défaut `~/lr-build/<volume>-<date>`), `--seed DIR` (compilatio
 précédente dont le `.aux` et le `.gaux` amorcent les compilations ; par défaut la
 plus récente de `~/lr-build`), `--no-pull`, `--commit`, `--skip-pre` (pas de
 compilations préalables : reprendre avec le `.aux` et le `.gaux` à jour d'une
-compilation qui a échoué plus loin).
+compilation qui a échoué plus loin), `--keep-plan` (pagination figée : ni mesure ni
+plan, les `layout/<jobname>.breaks` et `.illus` commités sont gardés, trois passes
+à partir du `.aux` et du `.gaux` de l'amorce, dont le `.lrpages` sert aux contrôles).
+
+Une illustration ajoutée à la main dans le `.illus` peut porter un sixième champ
+`bottom` : elle est poussée en bas de sa page (seulement là où la page se termine,
+p. ex. avant un bloc fixe). `plan.py` ne l'écrit pas : une nouvelle planification
+l'efface.
 
 Le script, environ 3 h 30 pour le LRS :
 

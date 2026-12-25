@@ -14,6 +14,9 @@
 #   --commit      commit the new layout/<job>.breaks and .illus in lr
 #   --skip-pre    no normal compilations first: the seed's .aux and .gaux must
 #                 be up to date with the scores (e.g. a build that failed later)
+#   --keep-plan   no measure and no plan: the committed layout/<job>.breaks and
+#                 .illus are kept (pagination frozen), three passes from the
+#                 seed's .aux/.gaux; the seed's <measure>.lrpages serves the checks
 # Run it detached: nohup layout/fullbuild.sh sanctorale > /dev/null 2>&1 &
 # Progress: <build dir>/fullbuild.log ; result: <build dir>/rapport.txt
 set -u
@@ -22,13 +25,13 @@ vol=${1:-}
 case "$vol" in
   temporale) job=liber-responsorialis_temporale; m=lrt-measure; cost=35 ;;
   sanctorale) job=liber-responsorialis_sanctorale; m=lrs-measure; cost=80 ;;
-  *) sed -n '2,19p' "$0"; exit 1 ;;
+  *) sed -n '2,22p' "$0"; exit 1 ;;
 esac
 shift
 nr="$lr/../liber-responsorialis/nocturnale-romanum"
 B="$HOME/lr-build/$vol-$(date +%Y%m%d-%H%M)"
 seed=$(ls -d "$HOME/lr-build/$vol-"* 2>/dev/null | tail -1)
-pull=1; commit=0; pre=1
+pull=1; commit=0; pre=1; keep=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --cost) cost=$2; shift ;;
@@ -38,6 +41,7 @@ while [ $# -gt 0 ]; do
     --no-pull) pull=0 ;;
     --commit) commit=1 ;;
     --skip-pre) pre=0 ;;
+    --keep-plan) keep=1; pre=0 ;;
     *) echo "unknown option $1" >&2; exit 1 ;;
   esac
   shift
@@ -111,7 +115,12 @@ plan() {
 cp -f "$job.aux" $m-refs.aux
 : > refchanges.txt
 round=1
-while :; do
+if [ $keep = 1 ]; then
+  cp -f "$seed/$m.lrpages" . || die "--keep-plan needs the $m.lrpages of the seed"
+  say "plan kept: committed layout/$job.breaks and .illus"
+  round=0
+fi
+while [ $keep = 0 ]; do
   cp -f "$job.gaux" $m.gaux
   [ -f $m.lrdump ] && cp -f $m.lrdump $m.lrdump.previous
   compile measure$round.out $m -jobname=$m "\\def\\lrmeasure{}\\input{$job}" || die "measure failed"

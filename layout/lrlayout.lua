@@ -54,14 +54,16 @@ end
 L.breaks = L.measure and {} or readlines('layout/' .. tex.jobname .. '.breaks')
 
 -- illustrations: marker key (or X:<last marker of a chapter>), file, height in sp
--- or "page", width (full or half)
+-- or "page", width (full or half), planned page, and optionally "bottom": pushed
+-- to the bottom of its page (only where the page ends, e.g. before a fixed block;
+-- added by hand, plan.py does not write it)
 local function readillus(path)
   local t = {}
   local f = io.open(path, 'r')
   if f then
     for l in f:lines() do
       local key, file, h, w = l:match('^([^#\t][^\t]*)\t([^\t]+)\t([^\t]+)\t([^\t]+)')
-      if key then t[key] = {file = file, h = h, w = w} end
+      if key then t[key] = {file = file, h = h, w = w, bottom = l:match('\tbottom%s*$') ~= nil} end
     end
     f:close()
   end
@@ -76,7 +78,7 @@ local function illustration(key)
   if il.h == 'page' then
     return '\\lrfullpage{' .. il.file .. '}{' .. frac .. '}'
   end
-  return '\\lrillustration{' .. il.file .. '}{' .. il.h .. 'sp}{' .. frac .. '}'
+  return (il.bottom and '\\par\\vskip 0pt plus 1filll ' or '') .. '\\lrillustration{' .. il.file .. '}{' .. il.h .. 'sp}{' .. frac .. '}'
 end
 L.toppages = readlines(tex.jobname .. '.lrtop')
 L.newtop = {}
